@@ -1,0 +1,81 @@
+#!/bin/bash
+# Skydive Duo 80. Review before running. No account, device or network configuration access.
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+unset CDPATH
+cd -P "$(dirname "$0")/.."
+umask 077
+ipa=payload/Skydive-Duo-b80-unsigned.ipa
+yaml=config/Skydive-Loopback.yaml
+installer=downloads/SideloadlySetup.dmg
+url=https://sideloadly.io/SideloadlySetup.dmg
+pin=c6eed83d4de4446389f6e3d4537007e757888cdb5c7763ad3cbcc7227225d470
+app=/Applications/Sideloadly.app
+fail() { printf '中止 · %s\n' "$*" >&2; exit 1; }
+apple() { [ "$(uname -s)" = Darwin ] || fail '此操作需要 macOS。Windows 请读 docs/windows.md。'; }
+integrity() {
+  [ -f "$1" ] && [ ! -L "$1" ] || fail "文件缺失或为链接 $1"
+  got=$(shasum -a 256 < "$1" | awk '{print $1}')
+  [ "$got" = "$2" ] || fail "SHA-256 不匹配 $1。请重新取得对应版本，不要继续安装。"
+}
+verify() {
+  for dir in config payload docs docs/assets tools; do
+    [ -d "$dir" ] && [ ! -L "$dir" ] || fail "目录缺失或为链接 $dir"
+  done
+  integrity "$ipa" 3f3edb9bf82a3225acd21353c2c7d00a3c06976731fc920c458659dc8aef0346
+  integrity "$yaml" db0bd068d52eebd991d6286a3c78ccc226181e5ef245f32447d302e7e9373d53
+  integrity docs/assets/clash-mi.png 1543085abd60613f34fc37bfdfb285b076baf5cb4ab21ce3e6c010cad7886982
+  integrity docs/assets/loopback.png 0722db32229b7b58d120b0a5af4772b054bb45a3bb1caab47579061518951803
+  [ -f SHA256SUMS ] && [ ! -L SHA256SUMS ] || fail '校验清单缺失'
+  shasum -a 256 -c SHA256SUMS || fail '校验清单未通过'
+  unzip -tq "$ipa" >/dev/null || fail 'IPA 压缩数据异常'
+  if [ "$(uname -s)" = Darwin ]; then
+    base=Payload/CellUseDemo.app
+    for part in "$base" "$base/PlugIns/SkydiveActivity.appex"; do
+      value=$(unzip -p "$ipa" "$part/Info.plist" | plutil -extract CFBundleVersion raw -)
+      [ "$value" = 80 ] || fail '主应用或扩展版本不符'
+    done
+    os=$(unzip -p "$ipa" "$base/Info.plist" | plutil -extract MinimumOSVersion raw -)
+    [ "$os" = 27.0 ] || fail 'iOS 最低版本不符'
+  fi
+  printf '\n文件检查通过 · 构建 80 · iOS 27.0+ · 未签名\n'
+  printf '仅验证了本地文件，真机、VPN 和配对状态均未检查。\n'
+}
+locate_signer() {
+  if [ ! -d "$app" ] && [ -d "$HOME/Applications/Sideloadly.app" ]; then
+    app="$HOME/Applications/Sideloadly.app"
+  fi
+  [ -d "$app" ] && [ -f "$app/Contents/Info.plist" ] && [ -x "$app/Contents/MacOS/Sideloadly" ] || return 1
+  [ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = io.sideloadly.sideloadly ] || return 1
+  printf '发现 Sideloadly %s。请确认其来源可信。\n' "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
+}
+download() {
+  [ ! -L downloads ] && [ ! -L "$installer" ] || fail '下载目录或安装包是链接'
+  mkdir -p downloads
+  if [ ! -e "$installer" ]; then
+    tmp=$(mktemp downloads/.sideloadly.XXXXXXXX)
+    trap 'rm -f "$tmp"' EXIT
+    printf '正在从 Sideloadly 官网下载 Mac 安装包…\n'
+    curl -q --fail --show-error --silent --location --proto '=https' --proto-redir '=https' \
+      --retry 2 --max-time 180 --max-filesize 80000000 --output "$tmp" "$url" || fail '下载失败，检查网络后重试'
+    integrity "$tmp" "$pin"
+    mv -n "$tmp" "$installer"
+  fi
+  integrity "$installer" "$pin"
+  hdiutil verify "$installer" >/dev/null || fail 'DMG 文件完整性检查失败'
+  printf '官网快照校验通过 · %s\n' "$installer"
+  printf '未运行安装程序。机主认可来源后安装，再执行 bash tools/setup.sh open-ipa\n'
+}
+[ "$#" -le 1 ] || fail '只接受一个操作参数，不接受账号、密码或订阅'
+if [ "$#" -eq 0 ]; then set -- check; fi
+case "$1" in
+  check) verify ;;
+  prepare) apple; verify; if ! locate_signer; then download; fi ;;
+  fetch-signer) apple; verify; download ;;
+  guide) apple; verify; open "$PWD/Start.html" ;;
+  open-ipa)
+    apple; verify; locate_signer || fail '未识别 Sideloadly，请检查官方安装路径'
+    open -a "$app" "$PWD/$ipa"
+    printf '已请求载入 IPA。核对窗口中的应用与目标手机。尚未签名或安装。\n' ;;
+  *) fail '用法 bash tools/setup.sh check | prepare | fetch-signer | guide | open-ipa' ;;
+esac

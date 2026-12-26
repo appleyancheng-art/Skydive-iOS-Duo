@@ -1,0 +1,229 @@
+--- a/Rust/DeviceHubFFI/src/protocol.rs
++++ b/Rust/DeviceHubFFI/src/protocol.rs
+@@ -483,13 +483,18 @@
+         DhSessionState::Connected,
+     )?;
+     let mut screenshot_client = open_screenshot_service(readiness, provider, handshake).await?;
+-    read_probe_frame(&mut screenshot_client, emitter).await
++    let mut panel = active_panel::Selector::new();
++    panel.refresh(provider, handshake, true).await?;
++    let (data, size) = read_probe_frame(&mut screenshot_client, panel.uid(), ImageFormat::Png).await?;
++    emitter.screenshot(data, size)?;
++    Ok(size)
+ }
+ 
+ async fn read_probe_frame(
+     screenshot_client: &mut ScreenCaptureServiceClient<Box<dyn idevice::ReadWrite>>,
+-    emitter: &EventEmitter,
+-) -> Result<crate::png::PngDimensions, PublicFailure> {
++    display_uid: Option<&str>,
++    format: ImageFormat,
++) -> Result<(Vec<u8>, crate::png::PngDimensions), PublicFailure> {
+     let screenshot = stage(
+         SCREENSHOT_TIMEOUT,
+         PublicFailure::new(
+@@ -498,9 +503,12 @@
+             true,
+             "The target did not return a screenshot.",
+         ),
+-        screenshot_client.take_screenshot(None, ImageFormat::Png),
++        screenshot_client.take_screenshot(display_uid, format),
+     )
+     .await?;
++    if format==ImageFormat::Jpeg && let Some(size)=duo_live::jpeg(&screenshot) {
++        return Ok((screenshot,size));
++    }
+     let dimensions = validate_png(&screenshot).map_err(|_| {
+         PublicFailure::new(
+             "invalid_screenshot_png",
+@@ -509,8 +517,7 @@
+             "The target returned an invalid PNG screenshot.",
+         )
+     })?;
+-    emitter.screenshot(screenshot, dimensions)?;
+-    Ok(dimensions)
++    Ok((screenshot, dimensions))
+ }
+ 
+ // Phone Probe: PNG capture and authenticated input share one owned session.
+@@ -533,12 +540,22 @@
+         IndigoHidClient::connect_rsd(adapter, handshake)).await?;
+     let mut orientation = stage(INPUT_TIMEOUT, orientation_service_connection_failed(),
+         OrientationServiceClient::connect_rsd(adapter, handshake)).await?;
+-    let initial_orientation = stage(INPUT_TIMEOUT, orientation_state_failed(),
+-        orientation.current_orientation()).await?;
++    let mut panel = active_panel::Selector::new();
+     let keyboard_service_id = stage(INPUT_TIMEOUT, input_service_connection_failed(),
+         universal_hid.create_keyboard_service(&KeyboardServiceConfiguration::default())).await?;
+     tokio::time::sleep(Duration::from_millis(300)).await;
+-    controls.enable_input();
++    // Bind once in the foreground. A missing digitizer denies only touch
++    // submissions, never the screen, Home button, keyboard or launch lane.
++    panel.refresh(adapter, handshake, true).await?;
++    let bound = panel.panel.clone();
++    let touch_ready = if let Some(t) = bound.as_ref().filter(|p| p.dual) {
++        tokio::select! {
++            biased;
++            _ = cancellation.changed() => return Ok(()),
++            result = duo_live::select_touchscreen(t, &mut universal_hid) => result.is_ok(),
++        }
++    } else { true };
++    controls.enable_input(touch_ready);
+     emitter.input_ready()?;
+     let mut cleanup = InputCleanupState::default();
+     let mut screen = open_screenshot_service(readiness, adapter, handshake).await?;
+@@ -546,27 +563,32 @@
+     // pinned across screenshots and drop it with the input loop on disconnect.
+     let launches = quick_launch::serve(adapter.clone(), handshake.clone());
+     tokio::pin!(launches);
++    let mut format=ImageFormat::Jpeg;
++    let mut first=true;
+     let result = 'probe: loop {
+         let capture = async {
+-            // Reuse the service between frames. Reconnect if iOS closes it.
+-            let dimensions = match read_probe_frame(&mut screen, emitter).await {
++            if !first { tokio::time::sleep(Duration::from_millis(35)).await; }
++            first=false;
++            panel.refresh(adapter, handshake, false).await?;
++            let (data, dimensions) = match read_probe_frame(&mut screen, panel.uid(), format).await {
+                 Ok(frame) => frame,
+                 Err(_) => {
++                    panel.refresh(adapter, handshake, true).await?;
+                     screen = open_screenshot_service(readiness, adapter, handshake).await?;
+-                    read_probe_frame(&mut screen, emitter).await?
++                    // If an older service cannot encode JPEG, keep the validated PNG path.
++                    format=ImageFormat::Png;
++                    read_probe_frame(&mut screen, panel.uid(),format).await?
+                 }
+             };
+-            let mut geometry = DhDisplayGeometry {
+-                pixel_width: dimensions.width, pixel_height: dimensions.height,
+-                orientation: DhOrientation::Unknown as u32,
+-                non_flat_orientation: DhOrientation::Unknown as u32,
+-                orientation_locked: 0, reserved: [0; 7],
+-            };
+-            // This portrait-only experiment rejects rotated frames in the app.
+-            update_geometry_orientation(&mut geometry, &initial_orientation)?;
+-            emitter.display_geometry(geometry)?;
++            // Do not let a new display inherit an old panel's input binding.
++            if !duo_live::same_binding(bound.as_ref(),panel.panel.as_ref()) {
++                return Err(PublicFailure::new("screenshot_capture_failed", "screenshot",true,
++                    "The active display changed during capture."));
++            }
++            // A frame must never use the previous panel's touch space.
++            emitter.display_geometry(panel.geometry(dimensions))?;
++            emitter.screenshot(data, dimensions)?;
+             emitter.phase(DhConnectionPhase::Ready, DhSessionState::Connected)?;
+-            tokio::time::sleep(Duration::from_millis(65)).await;
+             Ok::<(), PublicFailure>(())
+         };
+         tokio::pin!(capture);
+@@ -759,7 +781,7 @@
+     )
+     .await?;
+     tokio::time::sleep(Duration::from_millis(300)).await;
+-    controls.enable_input();
++    controls.enable_input(true);
+     emitter.input_ready()?;
+     emitter.phase(DhConnectionPhase::Streaming, DhSessionState::Connected)?;
+ 
+@@ -3862,3 +3884,7 @@
+ }
+ 
+ include!("quick_launch.rs");
++
++include!("active_panel.rs");
++
++include!("duo_live.rs");
+--- a/Rust/DeviceHubFFI/src/session.rs
++++ b/Rust/DeviceHubFFI/src/session.rs
+@@ -192,12 +192,20 @@
+ pub(crate) struct ControlGate {
+     receiver: mpsc::Receiver<ControlCommand>,
+     input_ready: Arc<AtomicBool>,
++    touch_ready: Arc<AtomicBool>,
+     video_control_ready: Arc<AtomicBool>,
+     video_negotiation_pending: Arc<AtomicBool>,
+ }
+ 
++fn require_touch_surface(ready: &AtomicBool) -> Result<(), PublicFailure> {
++    if ready.load(Ordering::Acquire) { return Ok(()); }
++    Err(PublicFailure::new("invalid_state", "touch_input", true,
++        "No verified digitizer is available for this display."))
++}
++
+ impl ControlGate {
+-    pub(crate) fn enable_input(&self) {
++    pub(crate) fn enable_input(&self, touch_ready: bool) {
++        self.touch_ready.store(touch_ready, Ordering::Release);
+         self.input_ready.store(true, Ordering::Release);
+     }
+ 
+@@ -612,6 +620,7 @@
+     emitter: EventEmitter,
+     generation: DhGeneration,
+     input_ready: Arc<AtomicBool>,
++    touch_ready: Arc<AtomicBool>,
+     lifecycle: Arc<AtomicU8>,
+     media: MediaEmitter,
+     pending_request_id: Arc<AtomicU64>,
+@@ -675,11 +684,13 @@
+         let (acknowledgements, acknowledgement_receiver) = mpsc::channel(ACK_QUEUE_CAPACITY);
+         let (controls, control_receiver) = mpsc::channel(CONTROL_QUEUE_CAPACITY);
+         let input_ready = Arc::new(AtomicBool::new(false));
++        let touch_ready = Arc::new(AtomicBool::new(false));
+         let video_control_ready = Arc::new(AtomicBool::new(false));
+         let video_negotiation_pending = Arc::new(AtomicBool::new(false));
+         let control_gate = ControlGate {
+             receiver: control_receiver,
+             input_ready: Arc::clone(&input_ready),
++            touch_ready: Arc::clone(&touch_ready),
+             video_control_ready: Arc::clone(&video_control_ready),
+             video_negotiation_pending: Arc::clone(&video_negotiation_pending),
+         };
+@@ -748,6 +759,7 @@
+             emitter,
+             generation,
+             input_ready,
++            touch_ready,
+             lifecycle,
+             media,
+             pending_request_id,
+@@ -983,6 +995,9 @@
+         intent: TouchIntent,
+     ) -> Result<(), PublicFailure> {
+         self.require_input_ready(generation)?;
++        // Reject before enqueueing so the caller gets a failure receipt,
++        // with no queued tap to replay later and no teardown of other lanes.
++        require_touch_surface(&self.touch_ready)?;
+         self.enqueue_control(ControlCommand::Touch(intent), "touch_input")
+     }
+ 
+@@ -1602,6 +1617,27 @@
+     }
+ 
+     #[test]
++    fn absent_touchscreen_rejects_touch_without_closing_home_or_input() {
++        let (tx,rx) = mpsc::channel(4);
++        let flag = || Arc::new(AtomicBool::new(false));
++        let mut gate = ControlGate {
++            receiver: rx, input_ready: flag(), touch_ready: flag(),
++            video_control_ready: flag(), video_negotiation_pending: flag()
++        };
++        gate.enable_input(false);
++        assert!(gate.input_ready.load(Ordering::Acquire));
++        assert!(require_touch_surface(&gate.touch_ready).is_err());
++        assert!(tx.try_send(ControlCommand::HardwareButton(HardwareButtonIntent {
++            button: crate::abi::DhHardwareButton::Home, phase: crate::abi::DhButtonPhase::Tap
++        })).is_ok());
++        assert!(matches!(gate.receiver.try_recv(),Ok(ControlCommand::HardwareButton(_))));
++        assert!(require_touch_surface(&gate.touch_ready).is_err());
++        assert!(gate.input_ready.load(Ordering::Acquire));
++        gate.enable_input(true);
++        assert!(require_touch_surface(&gate.touch_ready).is_ok());
++    }
++
++    #[test]
+     fn persistence_gate_never_completes_before_matching_acknowledgement() {
+         let (gate, acknowledgements, events, pending) = gate_fixture();
+         let runtime = tokio::runtime::Builder::new_current_thread()

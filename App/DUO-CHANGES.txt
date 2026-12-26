@@ -1,0 +1,53 @@
+Skydive iPhone Duo 修复版 · by @做智能的姚老师
+
+基于 wznyun/skydive-ios v0.30.0-zh.1 修改
+
+改动文件
+CHANGELOG.md
+Config/Activity.plist
+Config/Info.plist
+Examples/CellUseDemo/AudioHealth.swift
+Examples/CellUseDemo/GlideAccount.swift
+Examples/CellUseDemo/GlideAgent.swift
+Examples/CellUseDemo/GlideCommands.swift
+Examples/CellUseDemo/GlideDiagnostics.swift
+Examples/CellUseDemo/GlideHome.swift
+Examples/CellUseDemo/GlideLive.swift
+Examples/CellUseDemo/GlideReconnect.swift
+Examples/CellUseDemo/MicrophoneCheck.swift
+Examples/CellUseDemo/OnDeviceAgentRun.swift
+Examples/CellUseDemo/PhoneSetup.swift
+Examples/CellUseDemo/ProbeModel.swift
+Examples/CellUseDemo/SkydiveAudio.h
+Examples/CellUseDemo/SkydiveAudio.m
+Examples/CellUseDemo/SkydiveRenderer.swift
+NOTICE
+Patches/devicehub-media-diagnostics.patch
+README.md
+Runtime/Package.swift
+Runtime/Sources/CellUseRuntime/CellUseRuntime.swift
+Scripts/build-glide-pairing.sh
+Scripts/generate-probe-patch.py
+Scripts/test-audio.sh
+Scripts/test-diagnostics.sh
+Scripts/test-live.sh
+Scripts/test-reconnect.sh
+Scripts/test-renderer.sh
+Sources/CellUse/PhoneActionRunner.swift
+dependencies.json
+
+新增文件
+DUO-FIX.md
+Examples/CellUseDemo/DuoScrollCheck.swift
+Patches/active-panel.rs
+Patches/duo-capture.patch
+Patches/duo-live.rs
+Runtime/Package.resolved
+Runtime/Sources/CellUseRuntime/SkydiveDisplay.swift
+Runtime/Tests/CellUseRuntimeTests/SkydiveDisplayTests.swift
+Scripts/test-gestures.sh
+
+个人预览包 SHA-256（不随仓库分发，公开包请以顶层 SHA256SUMS 为准）
+2304254237255c630766b54863a4312bb9fcdc9f4bf734c0b475f8bb151a13f3  Skydive-zh-Duo-0.30.0-b80-unsigned.ipa
+
+交付包已移除本地调试路径并将源文件诊断路径映射为通用目录。重建产物的哈希可能不同。

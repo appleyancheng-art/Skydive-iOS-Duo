@@ -1,0 +1,20 @@
+cell-use
+Copyright 2026 Raynan Wuyep and cell-use contributors.
+
+Original project code is licensed under the Apache License, Version 2.0.
+Third-party components retain their own licenses and copyright notices.
+See THIRD_PARTY_NOTICES.md and Licenses/.
+
+Skydive for iOS · iPhone Duo 修复版 · 0.30.0 (80)
+by @做智能的姚老师
+This modified edition adapts the Chinese build for iPhone Duo, including
+active-display capture, black-frame detection, orientation and touch mapping.
+Base translation: wznyun/skydive-ios v0.30.0-zh.1.
+Display handling informed by programmerguys/kairos-ios CHANGELOG.md.
+Build 78 adds JPEG capture, paired display input selection and a local tap verification screen.
+Build 79 removes interactive display sessions from the tap path and keeps two-way audio on microphone retry.
+Build 80 targets scroll gestures by panel, checks local motion and adds an opt-in App Switcher gesture.\n
+2026-12-26 · Build 80, public packaging by @做智能的姚老师.
+This edition replaces the personal build artwork with an original folded wing,
+includes Swift dependency licenses, and includes external deployment instructions.
+The app's control, authentication and networking code is unchanged from build 80.

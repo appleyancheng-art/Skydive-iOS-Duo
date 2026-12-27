@@ -1,11 +1,11 @@
 #!/bin/bash
-# Skydive Duo 80. Review before running. No account, device or network configuration access.
+# Skydive Duo 82. Review before running. No account, device or network configuration access.
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 unset CDPATH
 cd -P "$(dirname "$0")/.."
 umask 077
-ipa=payload/Skydive-Duo-b80-unsigned.ipa
+ipa=payload/Skydive-Duo-b82-OriginalIcon-unsigned.ipa
 yaml=config/Skydive-Loopback.yaml
 installer=downloads/SideloadlySetup.dmg
 url=https://sideloadly.io/SideloadlySetup.dmg
@@ -22,10 +22,10 @@ verify() {
   for dir in config payload docs docs/assets tools; do
     [ -d "$dir" ] && [ ! -L "$dir" ] || fail "目录缺失或为链接 $dir"
   done
-  integrity "$ipa" 3f3edb9bf82a3225acd21353c2c7d00a3c06976731fc920c458659dc8aef0346
+  integrity "$ipa" c4cd72979a77c15a88dd7dcc2d806bf7d49308897eff877eddbd8642034cc79c
   integrity "$yaml" db0bd068d52eebd991d6286a3c78ccc226181e5ef245f32447d302e7e9373d53
   integrity docs/assets/clash-mi.png 1543085abd60613f34fc37bfdfb285b076baf5cb4ab21ce3e6c010cad7886982
-  integrity docs/assets/loopback.png 0722db32229b7b58d120b0a5af4772b054bb45a3bb1caab47579061518951803
+  integrity docs/assets/loopback.png d719efaa90b3cf4e2e0117e6dc6873aaeb0677172a92b41f68856dd7649b09d5
   [ -f SHA256SUMS ] && [ ! -L SHA256SUMS ] || fail '校验清单缺失'
   shasum -a 256 -c SHA256SUMS || fail '校验清单未通过'
   unzip -tq "$ipa" >/dev/null || fail 'IPA 压缩数据异常'
@@ -33,12 +33,12 @@ verify() {
     base=Payload/CellUseDemo.app
     for part in "$base" "$base/PlugIns/SkydiveActivity.appex"; do
       value=$(unzip -p "$ipa" "$part/Info.plist" | plutil -extract CFBundleVersion raw -)
-      [ "$value" = 80 ] || fail '主应用或扩展版本不符'
+      [ "$value" = 82 ] || fail '主应用或扩展版本不符'
     done
     os=$(unzip -p "$ipa" "$base/Info.plist" | plutil -extract MinimumOSVersion raw -)
     [ "$os" = 27.0 ] || fail 'iOS 最低版本不符'
   fi
-  printf '\n文件检查通过 · 构建 80 · iOS 27.0+ · 未签名\n'
+  printf '\n文件检查通过 · 构建 82 · iOS 27.0+ · 未签名\n'
   printf '仅验证了本地文件，真机、VPN 和配对状态均未检查。\n'
 }
 locate_signer() {

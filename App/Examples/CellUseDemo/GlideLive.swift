@@ -84,6 +84,12 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         let start = ProcessInfo.processInfo.systemUptime
         noteExpiry?.cancel()
         note = next
+        if let arrival, let next, next.kind == .help, next.text == GlideAccount.sendQuestion,
+           leftApp, !checking, !touching, frameTime > lastAction, feedback.pending == nil,
+           feedback.accepts(arrival:arrival,kind:"computer.press"),
+           UserDefaults.standard.bool(forKey:DuoText.sendSetting) {
+            textDraft.question(arrival:arrival)
+        }
         if let next, next.needsAlert, arrival != nil {
             lastServerReplyAt = start
         }
@@ -190,6 +196,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
     private var microphone: RTCAudioTrack?
     private var contactTimeout: Task<Void,Never>?
     private var scrollInFlight = false
+    @ObservationIgnored private var textDraft = DuoText.Draft()
     private var appSwitcher = AppSwitcherGesture()
     private var feedback = NavigationFeedback()
     private var contactStart = 0.0
@@ -367,6 +374,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
     func pause() {
         guard streaming else { return }
         launcher.cancelLaunch()
+        textDraft.clear()
         transition = UUID()
         cancelContact()
         armed = false
@@ -390,6 +398,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
 
     func background(_ value: Bool) {
         guard active, leftApp != value else { return }
+        textDraft.clear()
         cancelContact()
         leftApp = value
         activity.setBackgrounded(value)
@@ -407,6 +416,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
     func stop(_ reason: String = "会话已结束。", _ end: GlideReport.End = .stopped) {
         guard active else { return }
         launcher.cancelLaunch()
+        textDraft.clear()
         if let audioObserver { NotificationCenter.default.removeObserver(audioObserver) }
         audioObserver = nil
         cancelContact()
@@ -466,6 +476,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         currentAction = nil
         scrollInFlight = false
         appSwitcher = AppSwitcherGesture()
+        textDraft.clear()
         leftApp = false; checking = false; inputs = 0; receipts.removeAll()
         originalOrientation = frame.metadata.orientation
         originalSize = CGSize(width:frame.image.width,height:frame.image.height)
@@ -556,7 +567,9 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         try Task.checkCancellation()
         let answer = try await account.answer(pc.localDescription?.sdp ?? offer.sdp,
             width:cursor.width,height:cursor.height,pairedLaunchAvailable:skydive_launch_available(),
-            appSwitcherEnabled:UserDefaults.standard.bool(forKey:AppSwitcherGesture.preference))
+            appSwitcherEnabled:UserDefaults.standard.bool(forKey:AppSwitcherGesture.preference),
+            textPasteEnabled:UserDefaults.standard.bool(forKey:DuoText.clipboardSetting),
+            messageSendingEnabled:UserDefaults.standard.bool(forKey:DuoText.sendSetting))
         try Task.checkCancellation()
         try await pc.setRemoteDescription(RTCSessionDescription(type:.answer,sdp:answer))
         for _ in 0..<750 where data.readyState != .open { try await Task.sleep(for:.milliseconds(20)) }
@@ -636,6 +649,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 case .paused:
                     // A late frame must not erase the cursor between down and up.
                     if !model.inputReady {
+                        textDraft.clear()
                         cancelContact()
                         if frameTime != .distantPast {
                             transition = UUID()
@@ -785,6 +799,15 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         sameDisplay(f) && (0...1.5).contains(-f.metadata.receivedAt.timeIntervalSinceNow)
     }
 
+    private func consumeSubmission(count: Int, arrival: Double) throws {
+        let enabled = UserDefaults.standard.bool(forKey:DuoText.sendSetting) && audioReady && !quietInput &&
+            !AVAudioApplication.shared.isInputMuted && !checking && !touching && leftApp
+        guard textDraft.takeSubmission(enabled:enabled,count:count,arrival:arrival,
+                                       now:ProcessInfo.processInfo.systemUptime) else {
+            throw DuoText.Problem.submitDenied
+        }
+    }
+
     private func receive(_ bytes: Data, _ model: ProbeModel, arrival: Double) async throws {
         failure = .invalidEvent
         guard let event = try JSONSerialization.jsonObject(with:bytes) as? [String:Any] else { return }
@@ -793,7 +816,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
             return
         }
         switch event["type"] as? String {
-        case "computer.safety.started": cancelContact(); cursor.discardScrollAnchor(); checking = true; return
+        case "computer.safety.started": textDraft.clear(); cancelContact(); cursor.discardScrollAnchor(); checking = true; return
         case "computer.safety.finished":
             guard event["outcome"] as? String != "blocked" else { failure = .safetyBlocked; throw GlideError("OpenAI 已阻止该操作。") }
             checking = false; return
@@ -817,6 +840,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
             ReplyInbox.shared.receive(SavedReply(id:UUID(),date:Date(),note:reply))
         }
         defer { flushReply() }
+        var textFailed = false
         for (index,item) in updates.enumerated() {
             try Task.checkCancellation()
             guard let id = item["command_id"] as? String, !id.isEmpty,
@@ -827,6 +851,8 @@ private final class Events: NSObject, RTCDataChannelDelegate {
             let began = ProcessInfo.processInfo.systemUptime
             let launch = QuickLaunch.parse(body)
             let switcherRequest = AppSwitcherGesture.reserved(body)
+            let textInput = launch == nil && !QuickLaunch.reserved(body) && DuoText.candidate(body)
+            let promptedClick = kind == "computer.click" && textDraft.hasQuestion
             let actionKind: GlideReport.Kind
             if switcherRequest { actionKind = .appSwitcher }
             else if let launch { actionKind = launch == .routine ? .shortcut : .launch }
@@ -864,7 +890,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
             if kind == "computer.confirm" {
                 diagnostics.record(actionKind,.ended,since:began)
                 failure = .confirmation
-                throw GlideError("因请求需要确认而停止。") }
+                throw GlideError("服务要求人工确认，已停止控制。请亲自核对并完成操作。") }
             if kind == "computer.hangup" {
                 diagnostics.record(actionKind,.ended,since:began)
                 stop("语音助手已结束通话。", .hangup); return
@@ -888,6 +914,10 @@ private final class Events: NSObject, RTCDataChannelDelegate {
             var receipt: [String:Any] = ["command_id":id,"status":"succeeded"]
             do {
                 let current = transition
+                if kind != "computer.wait" && kind != "computer.sleep" && kind != "computer.inspect" {
+                    if !textInput && !promptedClick && kind != "computer.move" { textDraft.clear() }
+                    guard !textFailed else { throw DuoText.Problem.changed }
+                }
                 if kind != "computer.move" && kind != "computer.scroll" { cursor.discardScrollAnchor() }
                 guard streaming, leftApp == model.backgrounded, arrival >= acceptingNotesSince,
                       launch != nil || GlideCursor.permitsCommand(body, outsideApp:leftApp) else { throw GlideError("屏幕控制已暂停。") }
@@ -899,7 +929,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 // frame time to arrive instead of rejecting all but the first input.
                 // Reserve enough fresh-frame time for the whole gesture.
                 // Intermediate scroll frames are deliberately not published.
-                let maxAge: Double = switcherRequest ? 0.72 : (kind == "computer.scroll" ? 0.95 : .infinity)
+                let maxAge: Double = (textInput || promptedClick) ? 1.0 : (switcherRequest ? 0.72 : (kind == "computer.scroll" ? 0.95 : .infinity))
                 let until = ContinuousClock.now.advanced(by:.milliseconds(2200))
                 try await frameGate.wait(until:until) {
                     transition == current && (frameTime <= max(lastAction,shareAfter) ||
@@ -911,12 +941,55 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                       frameTime > max(lastAction,shareAfter),
                       Date().timeIntervalSince(frameTime) <= maxAge else { throw GlideError("画面已变化。") }
                 issue = actionKind == .unknown ? .unsupported : .invalidAction
+                if promptedClick {
+                    guard body["x"] != nil, body["y"] != nil, DuoText.single(body),
+                          cursor.dragStart == nil else { throw DuoText.Problem.submitDenied }
+                    try consumeSubmission(count:updates.count,arrival:arrival)
+                }
                 let verticalDrag = cursor.isVerticalDrag
                 if kind == "computer.wait" || kind == "computer.sleep" {
                     let seconds = (body["duration"] ?? body["seconds"]) as? Double ?? ((body["ms"] as? Double ?? 250) / 1000)
                     try await Task.sleep(for:.seconds(min(2,max(0,seconds))))
                 } else if kind == "computer.inspect" {
                     // Frames are sent continuously by the capture task.
+                } else if textInput {
+                    // Handle live text separately from the legacy ASCII harness and app-launch tokens.
+                    issue = checking ? .safetyCheck : .inputUnavailable
+                    guard !checking, leftApp, model.backgrounded, !touching, cursor.dragStart == nil,
+                          let device, model.inputReady, model.session?.id == device.id,
+                          let frame = model.latestFrame, valid(frame) else { throw DuoText.Problem.changed }
+                    let prefs = UserDefaults.standard
+                    issue = .invalidAction
+                    let plan = try DuoText.plan(body,pasteEnabled:prefs.bool(forKey:DuoText.clipboardSetting),
+                                                available:skydive_text_available())
+                    if plan == .submit {
+                        try consumeSubmission(count:updates.count,arrival:arrival)
+                    } else { textDraft.clear() }
+                    func validEntry() -> Bool {
+                        guard generation == owner, transition == current, streaming, !checking, leftApp,
+                              model.backgrounded, model.inputReady, model.session?.id == device.id,
+                              let next = model.latestFrame, next.metadata.generation == frame.metadata.generation,
+                              valid(next) else { return false }
+                        switch plan {
+                        case .paste: return prefs.bool(forKey:DuoText.clipboardSetting)
+                        case .submit: return prefs.bool(forKey:DuoText.sendSetting)
+                        case .keyboard: return true
+                        }
+                    }
+                    issue = .deliveryFailed
+                    // Do not expose a partially typed string as the next actionable frame.
+                    scrollInFlight = true
+                    defer { if generation == owner { scrollInFlight = false } }
+                    try await DuoPairedText.deliver(plan,session:device,valid:validEntry)
+                    try Task.checkCancellation()
+                    guard validEntry() else { throw DuoText.Problem.changed }
+                    if plan != .submit { textDraft.record(now:ProcessInfo.processInfo.systemUptime) }
+                    inputs += 1
+                    lastAction = Date()
+                    // Do not discard keys 2..N in a ready batch of ASCII characters.
+                    // Close the batch before any click, paste, or submit.
+                    let following = index + 1 < updates.count ? updates[index+1]["command"] as? [String:Any] : nil
+                    navigated = !DuoText.continuesKeyRun(body,next:following)
                 } else if let events = try cursor.contact(body) {
                     issue = checking ? .safetyCheck : .inputUnavailable
                     guard !checking, leftApp, model.backgrounded, let device, model.inputReady,
@@ -1106,6 +1179,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 try Task.checkCancellation()
                 cursor.discardScrollAnchor()
                 cancelContact()
+                if textInput || promptedClick { textDraft.clear(); textFailed = true }
                 if kind == "computer.move" { cursor.rejectMove() }
                 if let delivery = error as? PhoneInputDelivery.Failure {
                     switch delivery {
@@ -1115,11 +1189,15 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 }
                 diagnostics.record(actionKind,issue,since:began,arrival:arrival,scroll:scrollStep,region:scrollRegion,link:linkPath,pickupMs:pickupMs,serviceMs:serviceMs)
                 if launch == nil && streaming && arrival >= acceptingNotesSince && !checking {
-                    switch issue {
-                    case .unsupported, .invalidAction: display(SessionNote(.help,"我无法在这台 iPhone 上执行该操作。"))
-                    case .deliveryFailed, .inputUnavailable: display(SessionNote(.help,"我无法控制此画面，请重试。"))
-                    case .frameTimeout: display(SessionNote(.help,"我看不到更新后的画面。"))
-                    default: break
+                    if let problem = error as? DuoText.Problem {
+                        display(SessionNote(.help,problem.message))
+                    } else {
+                        switch issue {
+                        case .unsupported, .invalidAction: display(SessionNote(.help,"我无法在这台 iPhone 上执行该操作。"))
+                        case .deliveryFailed, .inputUnavailable: display(SessionNote(.help,"我无法控制此画面，请重试。"))
+                        case .frameTimeout: display(SessionNote(.help,"我看不到更新后的画面。"))
+                        default: break
+                        }
                     }
                 }
                 // Keep stale commands blocked. Use the previously accepted

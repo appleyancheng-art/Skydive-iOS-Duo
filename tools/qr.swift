@@ -6,7 +6,7 @@ import Vision
 let ctx = CIContext()
 let urls = [
  "clash-mi": "https://apps.apple.com/us/app/clash-mi/id6744321968",
- "loopback": "https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.80/config/Skydive-Loopback.yaml"
+ "loopback": "https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.82/config/Skydive-Loopback.yaml"
 ]
 for (slug, str) in urls {
     let qr = CIFilter(name:"CIQRCodeGenerator")!

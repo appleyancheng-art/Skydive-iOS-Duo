@@ -39,10 +39,12 @@ The Apache-2.0 license for our original code does not replace dependency license
 The client adds the [WebRTC Swift package](https://github.com/stasel/WebRTC)
 pinned in project.yml. Its upstream third-party notices apply.
 
-The upstream personal build used third-party artwork. This public build replaces
-its icon, mark, texture and mesh with an independent folded-wing design and omits
-the upstream banner. Trademarks remain the property of their respective holders.
-This distribution is not affiliated with or endorsed by Apple or OpenAI.
+The Skydive icon, mark, and visual references are from Skydive bundled with
+the ChatGPT macOS app. The app and README use those assets for this personal
+build. The repository's code license does not grant rights to third-party
+artwork or trademarks.
+
+This personal build is independent of Apple and OpenAI.
 
 Swift package and WebRTC notices are in Licenses/SwiftPackages in the sources
 and the SwiftPackages directory of the iPhone app.

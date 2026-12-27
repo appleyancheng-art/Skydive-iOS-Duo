@@ -14,7 +14,7 @@
 若本地执行策略不允许脚本，保持原策略，改用下列只读命令，将结果与 [SHA256SUMS](../SHA256SUMS) 及下方快照逐个核对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\payload\Skydive-Duo-b80-unsigned.ipa
+Get-FileHash -Algorithm SHA256 .\payload\Skydive-Duo-b82-OriginalIcon-unsigned.ipa
 Get-FileHash -Algorithm SHA256 .\config\Skydive-Loopback.yaml
 Get-FileHash -Algorithm SHA256 "$HOME\Downloads\SideloadlySetup64.exe"
 ```

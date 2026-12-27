@@ -115,12 +115,13 @@ python3 ../../Scripts/enable-quick-launch.py
 patch --batch --forward -F 0 -p1 < "$project_root/Patches/duo-capture.patch"
 cp "$project_root/Patches/duo-live.rs" Rust/DeviceHubFFI/src/duo_live.rs
 cp "$project_root/Patches/active-panel.rs" Rust/DeviceHubFFI/src/active_panel.rs
+python3 ../../Scripts/enable-duo-text.py
 # Microphone compatibility. Reject a display-stream dependency in screenshot mode.
 python3 - <<'CHECK'
 from pathlib import Path
 src = Path("Rust/DeviceHubFFI/src")
 text = (src/"protocol.rs").read_text().split("async fn run_png_input_probe(",1)[1].split("fn png_input_command_allowed",1)[0]
-text += (src/"duo_live.rs").read_text() + (src/"active_panel.rs").read_text()
+text += (src/"duo_live.rs").read_text() + (src/"active_panel.rs").read_text() + (src/"duo_text.rs").read_text() + (src/"duo_keyboard.rs").read_text()
 for call in ("DisplayServiceClient", "start_media_stream(", "start_video_output(", "build_start_audio_parameters(", "LocalView::"):
     if call in text: raise SystemExit("Screenshot-mode microphone regression: "+call)
 print("Screenshot and input path verified: no interactive stream.")

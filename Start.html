@@ -9,7 +9,7 @@
 @media(max-width:760px){main{padding:19px 14px 30px}header{gap:10px}header a{margin-left:0;font-size:14px}header img{width:52px;border-radius:13px}h1{font-size:21px}.steps{gap:1px}.steps button{font-size:14px}.steps button span{display:none}.split{gap:12px}figure{flex:1;min-width:115px}.qrs{width:100%;justify-content:center}figure img{width:100%}.row{gap:10px}pre{padding:13px;font-size:13px}.foot button{padding:8px 13px}.foot span{font-size:13px}code{font-size:13px}}
 </style>
 <main>
-<header><img src="docs/assets/duo.png" alt=""><div><h1>Skydive Duo 安装助手</h1><p>中文公开版 · 构建 80 · iOS 27.0+</p></div><a href="https://github.com/appleyancheng-art/Skydive-iOS-Duo">GitHub 仓库 ↗</a></header>
+<header><img src="docs/assets/duo.png" alt=""><div><h1>Skydive Duo 安装助手</h1><p>中文公开版 · 构建 82 · iOS 27.0+</p></div><a href="https://github.com/appleyancheng-art/Skydive-iOS-Duo">GitHub 仓库 ↗</a></header>
 <noscript>浏览器已关闭 JavaScript。请直接阅读同目录的 README.md 和 docs/install.md。</noscript>
 <nav class="steps" aria-label="部署步骤"></nav>
 <section data-name="准备">
@@ -25,11 +25,11 @@
 <section data-name="签名" hidden>
 <h2>给这台 iPhone 自签</h2>
 <p>机主同意载入未签名包后，在同一个目录中执行。</p><pre id="open">bash tools/setup.sh open-ipa</pre>
-<div class="row"><button data-copy="open">复制命令</button><a href="payload/Skydive-Duo-b80-unsigned.ipa" download>定位 IPA</a></div>
-<ol><li>核对 Sideloadly 的设备栏和 IPA 栏。没载入时，把 <code>payload/Skydive-Duo-b80-unsigned.ipa</code> 拖到 IPA 图标上。</li>
+<div class="row"><button data-copy="open">复制命令</button><a href="payload/Skydive-Duo-b82-OriginalIcon-unsigned.ipa" download>定位 IPA</a></div>
+<ol><li>核对 Sideloadly 的设备栏和 IPA 栏。没载入时，把 <code>payload/Skydive-Duo-b82-OriginalIcon-unsigned.ipa</code> 拖到 IPA 图标上。</li>
 <li>机主亲自输入 Apple 账号及验证信息。使用 Apple ID 签名，升级沿用原设置。确认设备和覆盖范围后点 <b>Start</b>，等到 <b>Done</b>。要求撤销证书时先取消。</li>
 <li>按需在「设置 → 通用 → VPN 与设备管理」信任自己的开发者。进入「设置 → 隐私与安全性 → 开发者模式」，开关如需重启，先保存工作，重启后由机主确认。</li>
-<li>打开 Skydive，在设置中确认显示构建 80。暂时不要开始语音会话。</li></ol>
+<li>打开 Skydive，在设置中确认显示构建 82。暂时不要开始语音会话。</li></ol>
 <aside>个人免费签名通常 7 天到期。保留 IPA，用相同账号和应用标识提前续签。切换账号或删除应用可能丢失本地数据。</aside>
 </section>
 <section data-name="回环" hidden>
@@ -42,7 +42,7 @@
 <div class="row"><button data-copy="yaml">复制三行覆写</button><a href="config/Skydive-Loopback.yaml" download>下载 YAML</a></div></div>
 <div class="qrs">
 <figure><a href="https://apps.apple.com/us/app/clash-mi/id6744321968"><img src="docs/assets/clash-mi.png" alt="前往美区 App Store 下载安装 Clash Mi">打开 App Store</a><figcaption>① 安装 Clash Mi</figcaption></figure>
-<figure><a href="https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.80/config/Skydive-Loopback.yaml"><img src="docs/assets/loopback.png" alt="在手机浏览器打开公开覆写">打开覆写原文</a><figcaption>② 手机复制三行</figcaption></figure>
+<figure><a href="https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.82/config/Skydive-Loopback.yaml"><img src="docs/assets/loopback.png" alt="在手机浏览器打开公开覆写">打开覆写原文</a><figcaption>② 手机复制三行</figcaption></figure>
 </div></div>
 <ol><li>在 Clash Mi 中确认有可用的主配置。「核心设置 → 覆写 → ＋」新建 YAML，命名为 <b>Skydive-Loopback</b>，粘贴并点右上角 ✓。</li>
 <li>返回列表，点名称使它选中。进入当前配置的「编辑配置」，如果里面还有「覆写」，确认也启用了该文件或继承已启用的全局覆写。</li>
@@ -65,6 +65,8 @@
 <label><input type="checkbox">「测试本机点按 → 开始本机测试」目标自动收到点按，手不要碰目标。</label>
 <label><input type="checkbox">「测试分区滚动 → 测试左栏」只有左栏移动。</label>
 <label><input type="checkbox">「测试右栏」只有右栏移动。双屏设备换屏后另测一轮。</label>
+<label><input type="checkbox">「测试文字输入与发送 → 测试普通搜索输入」完整显示 skydive82。</label>
+<label><input type="checkbox" data-optional>可选 · 本人同意覆盖剪贴板后，启用中文输入，测试页完整收到「你好，Duo 82 👍」和回车。无需开启消息发送。</label>
 <label><input type="checkbox">复测麦克风仍有声音，测试结束后保持会话关闭。</label>
 </div>
 <div id="summary" aria-live="polite"></div>
@@ -75,6 +77,7 @@
 <details><summary>遇到问题时，先看这里</summary>
 <p><b>外部回环未通</b>　确认两个覆写入口、实际运行的 VPN 和重连状态。检查当前配置是否排除了覆盖 10.7.0.1 的网段。不要盲目删除局域网排除规则。</p>
 <p><b>配对后黑屏或无声</b>　结束会话，退出镜像并固定亮屏方向。先复测本地麦克风和屏幕，再单独排查点按。系统语音备忘录也无声时，保存工作后由机主决定是否重启。</p>
+<p><b>输入只出现 V</b>　确认已安装 82。先单独测普通搜索输入，再用测试页测中文。中文测试会改写剪贴板，内容可能同步到其他设备。如有异常不要自动重试。</p>
 <p><b>需要还原</b>　停止会话，取消本次新增覆写，恢复原配置与 VPN 状态。保留原应用和证书。<a href="https://github.com/appleyancheng-art/Skydive-iOS-Duo/blob/main/docs/troubleshooting.md">完整排查指南 ↗</a></p>
 </details>
 <footer>非官方客户端 · Duo 适配 by @做智能的姚老师 · 页面不保存账号、画面或勾选记录。刷新会清空进度。<span id="toast" role="status"></span></footer>
@@ -86,7 +89,7 @@ steps.forEach((el,i)=>{const btn=document.createElement('button');btn.innerHTML=
 $('#prev').onclick=()=>show(Math.max(0,current-1));$('#next').onclick=()=>show((current+1)%steps.length);show(0);
 async function copy(btn,s){const old=btn.textContent;try{await navigator.clipboard.writeText(s);btn.textContent='已复制'}catch{prompt('请手动复制以下内容',s)}setTimeout(()=>btn.textContent=old,1800)}
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b,document.getElementById(b.dataset.copy).textContent))
-function mark(){const n=checks.filter(c=>c.checked).length;$('#summary').textContent='本机已确认 '+n+' / 6 项　·　语音需单独授权和验收'}
+function mark(){const base=checks.filter(c=>!c.hasAttribute('data-optional'));const n=base.filter(c=>c.checked).length;$('#summary').textContent='本机已确认 '+n+' / '+base.length+' 项　·　中文与回车'+($('[data-optional]').checked?'已确认':'未测试')+'（可选）'}
 checks.forEach(c=>c.onchange=mark);mark();$('#clear').onclick=()=>{checks.forEach(c=>c.checked=false);mark()};
-$('#report').onclick=()=>copy($('#report'),['Skydive Duo 80 · 本机手动验收',...checks.map(c=>(c.checked?'[通过] ':'[待核验] ')+c.parentElement.textContent),'语音与系统后台未在本表验收。'].join('\n'));
+$('#report').onclick=()=>copy($('#report'),['Skydive Duo 82 · 本机手动验收',...checks.map(c=>(c.checked?'[通过] ':c.hasAttribute('data-optional')?'[未测] ':'[待核验] ')+c.parentElement.textContent),'语音与系统后台未在本表验收。'].join('\n'));
 </script></html>

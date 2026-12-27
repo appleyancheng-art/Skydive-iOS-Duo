@@ -2,7 +2,41 @@ Skydive iPhone Duo 修复版 · by @做智能的姚老师
 
 基于 wznyun/skydive-ios v0.30.0-zh.1 修改
 
-改动文件
+构建 82 · 相对 81 个人原图标版
+Config/Info.plist、Config/Activity.plist
+Examples/CellUseDemo/DuoText.swift、DuoTextCheck.swift、GlideAccount.swift、GlideHome.swift、GlideLive.swift
+Patches/duo-keyboard.rs
+Runtime/Tests/CellUseRuntimeTests/DuoKeyboardTests.swift
+Scripts/enable-duo-text.py、build-glide-pairing.sh、package-public.py、test-duo-text.sh
+README.md、DUO-TEXT.md、DUO-FIX.md、DUO-CHANGES.txt、CHANGELOG.md、NOTICE
+
+个人原图标版 · 从个人版 80 恢复以下 6 项，第三方图形说明见 THIRD_PARTY_NOTICES.md
+Examples/CellUseDemo/App.xcassets/AppIcon.appiconset/Skydive.png
+Examples/CellUseDemo/SkydiveHero.png
+Examples/CellUseDemo/SkydiveGlass.swift
+Examples/SharedBrand/SkydiveEmblem.swift
+Examples/SharedBrand/Brand.xcassets/SkydiveIcon.imageset/Icon.png
+Examples/SharedBrand/Brand.xcassets/SkydiveMark.imageset/SkydiveMark.svg
+
+构建 81 · 相对 Duo 公开版 80 增加或更新的文件
+Config/Info.plist
+Config/Activity.plist
+Examples/CellUseDemo/DuoText.swift
+Examples/CellUseDemo/DuoTextCheck.swift
+Examples/CellUseDemo/GlideAccount.swift
+Examples/CellUseDemo/GlideHome.swift
+Examples/CellUseDemo/GlideLive.swift
+Examples/CellUseDemo/SkydiveBridge.h
+Patches/duo-text.rs
+Runtime/Tests/CellUseRuntimeTests/DuoKeyboardTests.swift
+Scripts/build-glide-pairing.sh
+Scripts/enable-duo-text.py
+Scripts/package-public.py
+Scripts/test-duo-text.sh
+Scripts/test-live.sh
+README.md、DUO-TEXT.md、DUO-FIX.md、DUO-CHANGES.txt、CHANGELOG.md、NOTICE
+
+构建 80 及更早版本改动文件
 CHANGELOG.md
 Config/Activity.plist
 Config/Info.plist

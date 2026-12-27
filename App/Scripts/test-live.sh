@@ -113,7 +113,21 @@ print("Three scroll increments, direction, reply isolation, limits and encoding 
 rejected(["type":"computer.click","x":900.0,"y":750.0])
 rejected(["type":"computer.text","text":"hello\n"])
 rejected(["type":"computer.confirm"])
+// Unscoped Return remains forbidden in the legacy cursor. A live
+// submission needs the separate draft, prompt and preference checks.
 rejected(["type":"computer.press","key":"return"])
+let confirmText = "[help] " + GlideAccount.sendQuestion
+let confirmation = SessionNote.ink(["type":"computer.ink","tool":"text1","text":confirmText])
+precondition(confirmation?.kind == .help && confirmation?.text == GlideAccount.sendQuestion)
+let questionData = try JSONSerialization.data(withJSONObject:["type":"computer.commands","updates":[
+    ["op":"ready","command_id":"question","command":["type":"computer.ink","tool":"text1","text":confirmText]]
+]])
+guard case .inkBatch(let questions) = ReplyPipeline.extractFastFeedback(from:questionData) else { fatalError() }
+precondition(questions.count == 1 && questions.first?.note == confirmation)
+let draftData = try JSONSerialization.data(withJSONObject:["type":"computer.commands","updates":[
+    ["op":"ready","command_id":"draft","command":["type":"computer.text","text":"你好，Duo 81 👍"]]
+]])
+precondition(ReplyPipeline.extractFastFeedback(from:draftData) == nil)
 rejected(["type":"computer.click","button":"right"])
 func state(_ background:Bool, _ input:Bool, _ frame:Bool, device:Bool = true, channel:Bool = true) -> GlideControlState {
     GlideControlState.evaluate(sameDevice:device,channelOpen:channel,background:background,inputReady:input,freshFrame:frame)

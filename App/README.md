@@ -1,12 +1,38 @@
-> **公开发行副本** · 上游英文段落仅供追溯。安装、外部 VPN、版本和哈希以[仓库首页](../README.md)为准。原图已移除。
+# Skydive · iPhone Duo 文字输入试用版（原图标）
 
-# Skydive · iPhone Duo 修复版
+**by @做智能的姚老师**　·　0.30.0（构建 82）　·　iOS 27
 
-**by @做智能的姚老师**　·　0.30.0（构建 80）
+[安装、输入测试及故障定位](DUO-TEXT.md)　·　[内屏与手势](DUO-FIX.md)　·　[变更记录](CHANGELOG.md)
 
-基于 [wznyun 汉化版 v0.30.0-zh.1](https://github.com/wznyun/skydive-ios/releases/tag/v0.30.0-zh.1) 修改。在亮屏选择、内屏截图和触控坐标适配的基础上增加分区滚动、本机双栏测试和可选的多任务手势。保留原项目与汉化来源。
+本包沿用个人版 77 至 80 的浅蓝色花形图标、应用首页图案和实时活动标记。详见[图形及依赖来源](THIRD_PARTY_NOTICES.md)。
 
-请先阅读[本版安装、真机验证与构建说明](DUO-FIX.md)。下方为上游项目文档，版本号与使用说明以本版说明为准。
+这是基于 [Duo 公开版 80](https://github.com/appleyancheng-art/Skydive-iOS-Duo/tree/5c267194b4fbc668665f08a4b687191bc6d4b520) 的独立 App 源码。基线为 [wznyun 汉化版 v0.30.0-zh.1](https://github.com/wznyun/skydive-ios/releases/tag/v0.30.0-zh.1)。此版修正短英文搜索被送去粘贴和只输入 V 的问题。设置中可分别测试搜索词直接键入、中文粘贴与回车。公开版的活动屏幕选择、触控坐标、音频和分区滚动实现保留。
+
+两个开关默认关闭。粘贴会覆盖系统剪贴板。首次试用请只做本机文字测试。构建 82 尚待真机验证，文档中的哈希适用于同期分发的未签名 IPA。
+
+### 重建和测试
+
+在解压目录里从 [Mac 构建步骤](DUO-FIX.md#在-mac-上重建) 开始。首次构建需联网取回固定版本依赖。`Scripts/build-macos.sh` 生成自用调试包。要对同一源码生成经过路径检查的未签名 IPA，可在干净的源码目录按以下顺序执行。
+
+```bash
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+export RUSTUP_TOOLCHAIN=1.95.0
+export RUSTFLAGS="--remap-path-prefix=$HOME=/host --remap-path-prefix=$PWD=/src/app"
+bash Scripts/build-macos.sh
+xcodebuild -project CellUseDemo.xcodeproj -scheme CellUseDemo \
+  -skipMacroValidation -disableAutomaticPackageResolution -configuration Debug \
+  -destination 'generic/platform=iOS' -derivedDataPath .build/DerivedData \
+  CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+  GCC_GENERATE_DEBUGGING_SYMBOLS=NO SWIFT_SERIALIZE_DEBUGGING_OPTIONS=NO \
+  "OTHER_SWIFT_FLAGS=\$(inherited) -file-prefix-map $HOME=/src -debug-prefix-map $HOME=/src" \
+  "OTHER_CFLAGS=\$(inherited) -ffile-prefix-map=$HOME=/src" build
+bash Scripts/test-duo-text.sh
+cargo test --manifest-path .build/glide-pairing/Rust/Cargo.toml --locked -p device-hub-ffi --lib
+bash Scripts/test-live.sh
+python3 Scripts/package-public.py
+```
+
+输出在 `.build/Skydive-Duo-b82-OriginalIcon-unsigned.ipa`。保留 `Config/Project.xcconfig` 原始标识，避免写入个人签名信息。下方为上游历史资料，其中旧版号、内置隧道或 ASCII 限制不适用于本版实时会话。
 
 ---
 
@@ -164,4 +190,4 @@ The glass test needs a Metal-capable Mac. These checks cover local behavior. Voi
 
 Built on [cell-use](https://github.com/Raynan00/cell-use/tree/61871a1df2ffe9850c13b599318b6c4e4292daee), [DeviceHub](https://github.com/JaviSoto/device-hub-ios), [idevice](https://github.com/jkcoxson/idevice) and [WebRTC](https://github.com/stasel/WebRTC). The live connection follows [Freefall’s protocol notes](https://github.com/colonelpanic8/freefall/blob/main/docs/protocol.md).
 
-This distribution uses new artwork. This project is independent of OpenAI. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution.
+This personal build restores the upstream Skydive artwork. This project is independent of OpenAI. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution.

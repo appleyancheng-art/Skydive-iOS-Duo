@@ -7,7 +7,7 @@ function Assert-FilePin([string]$itemPath, [string]$expectedHash) {
     if ($actual -ne $expectedHash) { throw "SHA-256 mismatch for $(Split-Path $itemPath -Leaf). Stop before signing." }
     Write-Output ("OK  " + (Split-Path $itemPath -Leaf))
 }
-Assert-FilePin (Join-Path $root "payload\Skydive-Duo-b80-unsigned.ipa") "3f3edb9bf82a3225acd21353c2c7d00a3c06976731fc920c458659dc8aef0346"
+Assert-FilePin (Join-Path $root "payload\Skydive-Duo-b82-OriginalIcon-unsigned.ipa") "c4cd72979a77c15a88dd7dcc2d806bf7d49308897eff877eddbd8642034cc79c"
 Assert-FilePin (Join-Path $root "config\Skydive-Loopback.yaml") "db0bd068d52eebd991d6286a3c78ccc226181e5ef245f32447d302e7e9373d53"
 foreach ($row in Get-Content -LiteralPath (Join-Path $root "SHA256SUMS")) {
     if ($row -notmatch '^([0-9a-f]{64})  ([a-zA-Z0-9_./-]+)$') { throw "Invalid manifest" }

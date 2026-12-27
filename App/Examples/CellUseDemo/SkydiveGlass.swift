@@ -2,7 +2,7 @@ import Foundation
 import MetalKit
 import simd
 
-// Public Duo edition, 2026-12-26. New folded wing and descending chevron, in 1024 pt units.
+// Rings follow the two cubic contours of SkydiveMark.svg, in source artwork units.
 // Each profile gives the radius and depth of a section of the glass.
 private enum GlassGeometry {
     typealias Point = SIMD2<Float>
@@ -10,20 +10,69 @@ private enum GlassGeometry {
         let position: SIMD4<Float>
         let normal: SIMD4<Float>
     }
-    static let wing: [Point] = [
-        Point(512,108), Point(572,108), Point(878,277), Point(902,353),
-        Point(922,422), Point(660,815), Point(552,891),
-        Point(527,909), Point(497,909), Point(472,891),
-        Point(364,815), Point(102,422), Point(122,353),
-        Point(146,277), Point(452,108), Point(512,108)
+    static let flower: [Point] = [
+        Point(603.735,168.269),
+        Point(672.363,149.957),
+        Point(748.612,167.718),
+        Point(802.444,221.551),
+        Point(856.279,275.387),
+        Point(874.038,351.640),
+        Point(855.726,420.262),
+        Point(855.726,420.270),
+        Point(905.904,470.543),
+        Point(928.643,545.455),
+        Point(908.939,618.997),
+        Point(889.237,692.535),
+        Point(832.083,746.043),
+        Point(763.494,764.497),
+        Point(763.494,764.497),
+        Point(745.042,833.084),
+        Point(691.538,890.238),
+        Point(617.996,909.940),
+        Point(544.460,929.644),
+        Point(469.542,906.897),
+        Point(419.266,856.729),
+        Point(419.266,856.729),
+        Point(350.638,875.041),
+        Point(274.389,857.280),
+        Point(220.555,803.449),
+        Point(166.722,749.613),
+        Point(148.959,673.358),
+        Point(167.272,604.736),
+        Point(167.272,604.736),
+        Point(117.097,554.459),
+        Point(94.357,479.549),
+        Point(114.060,406.007),
+        Point(133.763,332.469),
+        Point(190.920,278.961),
+        Point(259.506,260.507),
+        Point(259.506,260.507),
+        Point(277.959,191.922),
+        Point(331.461,134.765),
+        Point(405.005,115.062),
+        Point(478.547,95.355),
+        Point(553.457,118.099),
+        Point(603.735,168.269),
+        Point(603.735,168.269)
     ]
-    static let wingSegments = "CCCCC"
-    static let chevron: [Point] = [
-        Point(512,465), Point(704,368), Point(736,352), Point(754,379), Point(737,405),
-        Point(543,675), Point(528,696), Point(496,696), Point(481,675),
-        Point(287,405), Point(270,379), Point(288,352), Point(320,368), Point(512,465)
+    static let flowerSegments = "CCLCCLCCLCCLCCLCCL"
+    static let pointer: [Point] = [
+        Point(429.577,379.585),
+        Point(401.749,369.985),
+        Point(375.337,397.632),
+        Point(384.503,426.757),
+        Point(458.524,661.585),
+        Point(468.710,693.866),
+        Point(511.460,696.284),
+        Point(524.914,665.344),
+        Point(566.362,569.922),
+        Point(657.522,526.547),
+        Point(687.093,512.471),
+        Point(684.797,467.726),
+        Point(653.950,457.064),
+        Point(429.577,379.585)
     ]
-    static let chevronSegments = "LCLCLCL"
+    static let pointerSegments = "CLCLLCL"
     static func make() -> ([Vertex],[UInt32]) {
         var vertices = [Vertex]()
         var indices = [UInt32]()
@@ -71,13 +120,13 @@ private enum GlassGeometry {
                 }
             }
         }
-        shell(wing,wingSegments,profile:[
+        shell(flower,flowerSegments,profile:[
             Point(0,0.238),Point(0.32,0.23),Point(0.62,0.206),Point(0.76,0.183),
             Point(0.83,0.164),Point(0.88,0.144),Point(0.92,0.122),Point(0.95,0.099),
             Point(0.974,0.073),Point(0.99,0.043),Point(0.998,0.018),Point(1,0),
             Point(0.997,-0.053),Point(0.979,-0.098),Point(0.94,-0.132),Point(0.86,-0.154)
         ],raised:false)
-        shell(Array(chevron.reversed()),String(chevronSegments.reversed()),profile:[
+        shell(pointer,pointerSegments,profile:[
             Point(0,0.307),Point(0.6,0.301),Point(0.89,0.292),Point(0.95,0.285),
             Point(0.983,0.276),Point(1,0.262),Point(1,0.210)
         ],raised:true)

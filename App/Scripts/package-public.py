@@ -1,5 +1,5 @@
-"""Package the unsigned public build without machine-specific build roots.
-Run after an unsigned build as described in docs/build.md. No credentials are used.
+"""Package the unsigned personal build with the original icon without machine-specific build roots.
+Run after an unsigned build as described in README.md. No credentials are used.
 """
 import hashlib
 import os
@@ -15,7 +15,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 products = root / ".build/DerivedData/Build/Products/Debug-iphoneos"
 original = products / "CellUseDemo.app"
-out = root / ".build/Skydive-Duo-b80-unsigned.ipa"
+out = root / ".build/Skydive-Duo-b82-OriginalIcon-unsigned.ipa"
 base = "Payload/CellUseDemo.app/"
 def check(ok, msg):
     if not ok:
@@ -72,14 +72,23 @@ with tempfile.TemporaryDirectory(dir=root/".build") as tmp:
         for rel, bundle in [("", "com.raynan.celluse"), ("PlugIns/SkydiveActivity.appex/", "com.raynan.celluse.activity")]:
             info = plistlib.loads(z.read(base + rel + "Info.plist"))
             check((info["CFBundleVersion"],info["CFBundleShortVersionString"],info["CFBundleIdentifier"],
-                   info["MinimumOSVersion"]) == ("80","0.30.0",bundle,"27.0"), "Unexpected version")
+                   info["MinimumOSVersion"]) == ("82","0.30.0",bundle,"27.0"), "Unexpected version")
             check(z.getinfo(base+rel+info["CFBundleExecutable"]).external_attr >> 16 & stat.S_IXUSR, "Executable mode missing")
         for rel in ["NOTICE","LICENSE","THIRD_PARTY_NOTICES.md","Licenses/Swift.md",
                     "SwiftPackages/WebRTC-framework.txt","DeviceHub-MIT.txt","Frameworks/WebRTC.framework/WebRTC"]:
             check(z.getinfo(base+rel).file_size, "Missing " + rel)
+        # Compare the compiled launcher icons to the previous personal release.
+        original_icons = {
+            "AppIcon60x60@2x.png": "4bd515697979d6123bb83d1b9a08e0b8227ffd122436b198fbbc7abc15676c50",
+            "AppIcon76x76@2x~ipad.png": "39fd3e7de080e8e0a38ab2bd732f27bee39dc2c2b2c6563fc4a6fc2c85d79bbe",
+        }
+        for icon, expected in original_icons.items():
+            check(hashlib.sha256(z.read(base+icon)).hexdigest() == expected, "Unexpected icon " + icon)
         core = z.read(base+"CellUseDemo.debug.dylib")
-        for marker in ("测试分区滚动","多任务后台（实验）","测试本机点按","by @做智能的姚老师","10.7.0.1"):
+        for marker in ("测试普通搜索输入","测试中文和回车","你好，Duo 82 👍","中文与长文本输入","允许确认后发送消息","请核对收件人和草稿，确认发送吗？","测试文字输入与发送","测试分区滚动","多任务后台（实验）","测试本机点按","by @做智能的姚老师","10.7.0.1"):
             check(marker.encode() in core, "Missing " + marker)
         check(b"LocalView" not in core,"Unexpected interactive stream")
+        for ffi in (b"duo_keyboard..paste",b"continuesKeyRun",b"skydive_text_stage",b"skydive_text_poll",b"skydive_text_available"):
+            check(ffi in core, "Missing text bridge "+ffi.decode())
     tmpipa.replace(out)
 print(hashlib.sha256(out.read_bytes()).hexdigest(),out.name)

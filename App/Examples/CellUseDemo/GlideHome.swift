@@ -345,6 +345,9 @@ private struct SkydiveSettings: View {
     @State private var checkingPhone = false
     @State private var tapTest = false
     @State private var scrollTest = false
+    @State private var textTest = false
+    @AppStorage(DuoText.clipboardSetting) private var textEnabled = false
+    @AppStorage(DuoText.sendSetting) private var sendingEnabled = false
     @State private var screenCheck = ""
     @State private var confirmSignOut = false
 
@@ -418,6 +421,14 @@ private struct SkydiveSettings: View {
                 } footer: {
                     Text("开启后，在语音会话中说「打开后台」可尝试从底部上滑并停顿。最近使用的应用预览可能随屏幕共享给 OpenAI。系统可能不接受这个手势。")
                 }
+                Section {
+                    Toggle("中文与长文本输入",isOn:$textEnabled)
+                    Toggle("允许确认后发送消息",isOn:$sendingEnabled)
+                } header: {
+                    Text("文字与消息")
+                } footer: {
+                    Text("短英文和数字直接键入。开启中文与长文本输入后，粘贴会覆盖剪贴板，内容可能同步至其他设备。请勿输入密码或验证码。开启发送后，助手会先请你核对收件人和草稿，再听取口头确认。识别可能出错，请在场监督。")
+                }
                 ReplyPreferences()
                 Section {
                     Button { checkingPhone = true } label: {
@@ -433,11 +444,14 @@ private struct SkydiveSettings: View {
                     Button { scrollTest = true } label: {
                         Label("测试分区滚动",systemImage:"rectangle.split.2x1")
                     }
+                    Button { textTest = true } label: {
+                        Label("测试文字输入与发送",systemImage:"keyboard")
+                    }
                     if !screenCheck.isEmpty {
                         Label(screenCheck,systemImage:"iphone").font(.subheadline)
                     }
                 } footer: {
-                    Text("点按和滚动只在本应用的测试页面进行。以上测试都不会启动 ChatGPT 会话。")
+                    Text("点按、滚动和文字测试仅在本应用内进行，不向联系人发消息。以上测试都不会启动 ChatGPT 会话。")
                 }
                 if account.signedIn {
                     if consent {
@@ -488,6 +502,9 @@ private struct SkydiveSettings: View {
             .fullScreenCover(isPresented:$scrollTest) {
                 DuoScrollCheck(model:model)
             }
+            .fullScreenCover(isPresented:$textTest) {
+                DuoTextCheck(model:model)
+            }
             .task(id:checkingPhone) { if checkingPhone { await runPhoneCheck() } }
             .navigationTitle("设置")
             .toolbar { Button("完成") { dismiss() }.disabled(checkingPhone) }
@@ -499,7 +516,7 @@ private struct SkydiveSettings: View {
             }
             .confirmationDialog("退出 Skydive 登录？",isPresented:$confirmSignOut,titleVisibility:.visible) {
                 Button("退出登录",role:.destructive) {
-                    do { try account.logout(); consent = false; dismiss() }
+                    do { try account.logout(); consent = false; textEnabled = false; sendingEnabled = false; dismiss() }
                     catch { logoutError = true }
                 }
             }

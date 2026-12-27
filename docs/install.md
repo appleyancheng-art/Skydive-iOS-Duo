@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [给 Agent 的操作单](../AGENTS.md) · [故障对照表](troubleshooting.md)
 
-适用于公开版 0.30.0（80），2026 年 12 月 26 日整理。以下用 Mac 和数据线。Windows 先看 [另一条准备路径](windows.md)，进入 iPhone 后的步骤相同。已有可用部分就跳过，特别是证书、配对和 VPN。
+适用于公开版 0.30.0（82），2026 年 12 月 27 日整理。以下用 Mac 和数据线。Windows 先看 [另一条准备路径](windows.md)，进入 iPhone 后的步骤相同。已有可用部分就跳过，特别是证书、配对和 VPN。
 
 ## 一、先分清三种账号与两次信任
 
@@ -18,7 +18,7 @@
 
 ## 二、下载、验包、启动签名工具
 
-1. 下载 [Skydive-Duo-b80-Kit.zip](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.80/Skydive-Duo-b80-Kit.zip)，用系统归档实用工具解压到新目录，文件夹中应有 `Start.html`、`payload`、`config`、`tools` 和 `SHA256SUMS`。在 Finder 对文件夹点右键，选「服务 → 新建位于文件夹位置的终端窗口」，或在终端输入 `cd` 和一个空格，再拖入已解压文件夹并回车。
+1. 下载 [Skydive-Duo-b82-Kit.zip](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.82/Skydive-Duo-b82-Kit.zip)，用系统归档实用工具解压到新目录，文件夹中应有 `Start.html`、`payload`、`config`、`tools` 和 `SHA256SUMS`。在 Finder 对文件夹点右键，选「服务 → 新建位于文件夹位置的终端窗口」，或在终端输入 `cd` 和一个空格，再拖入已解压文件夹并回车。
 2. 阅读 [脚本](../tools/setup.sh) 后运行。脚本没有询问账号或密码的步骤。
 
 ```bash
@@ -30,7 +30,7 @@ bash tools/setup.sh prepare
 
 | 文件 | 本次核验的 SHA-256 |
 | --- | --- |
-| `Skydive-Duo-b80-unsigned.ipa` | `3f3edb9bf82a3225acd21353c2c7d00a3c06976731fc920c458659dc8aef0346` |
+| `Skydive-Duo-b82-OriginalIcon-unsigned.ipa` | `c4cd72979a77c15a88dd7dcc2d806bf7d49308897eff877eddbd8642034cc79c` |
 | `Skydive-Loopback.yaml` | `db0bd068d52eebd991d6286a3c78ccc226181e5ef245f32447d302e7e9373d53` |
 | [SideloadlySetup.dmg](https://sideloadly.io/SideloadlySetup.dmg) | `c6eed83d4de4446389f6e3d4537007e757888cdb5c7763ad3cbcc7227225d470` |
 
@@ -38,7 +38,7 @@ bash tools/setup.sh prepare
 
 3. 需要安装时，由机主打开核验过的磁盘镜像，按安装窗口将 Sideloadly 放入「应用程序」。启动确认无误，退出磁盘镜像。
 4. 数据线接入 iPhone，解锁并确认信任，在 Finder 中确认选中了目标手机。多人或多台设备时请机主识别，避免对错设备操作。检查手机已有版本，保留原安装包和原设置以备恢复。
-5. 在机主同意后执行下方命令。也可以将 `payload/Skydive-Duo-b80-unsigned.ipa` 拖入 Sideloadly 左侧的 IPA 区域。请确认载入应用是 Skydive。
+5. 在机主同意后执行下方命令。也可以将 `payload/Skydive-Duo-b82-OriginalIcon-unsigned.ipa` 拖入 Sideloadly 左侧的 IPA 区域。请确认载入应用是 Skydive。
 
 ```bash
 bash tools/setup.sh open-ipa
@@ -50,7 +50,7 @@ bash tools/setup.sh open-ipa
 2. Apple 账号由机主亲自输入。需要使用已保存账号、安装或覆盖旧版本时，机主先确认。点 **Start** 后如出现密码或双重认证，请机主私下完成。遇到证书撤销、要求卸载其他应用或更换账号时先取消。
 3. 等待 **Done**。此时检查桌面或 App 资源库有 Skydive。若提示不受信任，在「设置 → 通用 → VPN 与设备管理」核实自己的开发者身份后信任。没有此项且能打开应用就跳过。
 4. 打开「设置 → 隐私与安全性 → 开发者模式」。首次开启需要按系统提示重启，再解锁并确认启用。开关缺失时见 [Apple 开发者模式说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)。若出现设备准备提示，用支持该 iOS 的 Xcode 识别手机并完成开发者服务准备。这个过程可能需要联网联系 Apple。
-5. 打开应用并在设置底部确认 **构建 80**。公开版为蓝色折翼图标。首屏「连接 ChatGPT」可留到最后，先从设置进入「手机控制」。
+5. 打开应用并在设置底部确认 **构建 82**。公开版为浅蓝色花形图标。首屏「连接 ChatGPT」可留到最后，先从设置进入「手机控制」。
 
 ## 四、什么时候可以用 iPhone 镜像
 
@@ -63,7 +63,7 @@ bash tools/setup.sh open-ipa
 
 1. 在 iPhone 打开 [Clash Mi 美区商店页面](https://apps.apple.com/us/app/clash-mi/id6744321968)，核对应用名和 ID `6744321968`。根据所在商店实际可用性安装，已有就复用。其他官方入口见 [Clash Mi 下载页](https://clashmi.app/download)。
 2. 进入「配置」，确认选中机主自己的可用主配置。**首次使用且空白**时，由机主直接在 Clash Mi 内添加自己有权使用的本地配置或订阅。先确认能正常启动。没有可用主配置且应用要求先添加时，停在这里说明所缺条件。三行覆写不能提供代理节点，仓库没有他人的订阅。无需改路由器。
-3. 打开「核心设置 → 覆写 → ＋」，选 YAML 类型，名称可用 `Skydive-Loopback`。用手机打开[覆写原文](https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.80/config/Skydive-Loopback.yaml)复制，或直接从包内的 `config/Skydive-Loopback.yaml` 导入到覆写列表。避免粘贴 Markdown 围栏。
+3. 打开「核心设置 → 覆写 → ＋」，选 YAML 类型，名称可用 `Skydive-Loopback`。用手机打开[覆写原文](https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.82/config/Skydive-Loopback.yaml)复制，或直接从包内的 `config/Skydive-Loopback.yaml` 导入到覆写列表。避免粘贴 Markdown 围栏。
 
 ```yaml
 tun:
@@ -95,13 +95,19 @@ tun:
 | 测试手机控制 | 亮屏等待 | 显示屏幕捕获正常，方向、分辨率合理 |
 | 测试本机点按 | 开始本机测试，松手，不按中间的目标 | 提示测试目标已收到点按 |
 | 测试分区滚动 | 点测试左栏，等结束，再点测试右栏 | 两次均只有指定列表移动，另一栏未动 |
+| 测试文字输入与发送 → 测试普通搜索输入 | 保持测试框可见，不要手动打字 | 完整出现 `skydive82`，无需剪贴板或消息发送权限 |
+| 可选的「测试中文和回车」 | 本人确认可以覆盖剪贴板，开启「中文与长文本输入」，在测试页运行 | 完整出现「你好，Duo 82 👍」，测试页显示收到回车 |
 | 再测麦克风 | 说话 5 秒 | 仍能检测到声音 |
+
+中文输入使用系统剪贴板，内容可能经 [Apple 通用剪贴板](https://support.apple.com/zh-cn/102430) 同步到其他设备。请先留存重要内容。两项输入测试都只操作本页，无需开启「允许确认后发送消息」。如果只出现 `V`，停止测试，参考[文字输入排查](../App/DUO-TEXT.md)。本地通过后仍需在目标应用确认光标、输入法及粘贴权限。
 
 ## 八、语音控制是可选的最后一步
 
 机主愿意把**整个屏幕、可见通知和麦克风**共享给 OpenAI 时再做。收起私人内容。机主点「连接 ChatGPT」，在 OpenAI 页面自行登录，仔细查看授权范围。登录成功不保证有对应服务访问权。机主点「开始会话」并确认分享，等到聆听状态。
 
 先说「打开计算器，按数字 7」。观察能否离开 Skydive，计算器是否实际显示 7。验证分区时选择无敏感信息、真实可滚动的双栏页面，说明只动左栏或右栏，避免控制现实设备。每次只说一条指令，等画面停稳。**返回 Skydive 仍可能在共享，完成后必须点停止**。切换屏幕或方向前先停止，切换后新开会话。打开多任务后台是可选实验，默认关闭，测试前考虑最近应用预览的隐私。
+
+搜索与发送消息分别处理。机主选择测试实际搜索时，使用无敏感内容的空白搜索框，观察输入词和匹配结果。不要用回车提交未确认的消息。开启单条消息发送后，助手应先请求核对收件人和草稿，等待新口头确认。模型可能误判，开关也无法识别所有应用中点按的含义，请全程监督。
 
 ## 九、续签、退出和交接
 

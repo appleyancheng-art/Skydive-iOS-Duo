@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Duo distribution (2026-12-26). Clip the independent wing to its silhouette.
+/// Clip the rendered artwork to the original vector silhouette. Fill the
+/// mark's negative space so the dark cursor remains visible at small sizes.
 struct SkydiveEmblem: View {
     let size: CGFloat
     var compact = false
@@ -9,7 +10,13 @@ struct SkydiveEmblem: View {
         Image(compact ? "SkydiveIcon" : "SkydiveHero")
             .resizable()
             .frame(width:size,height:size)
-            .mask { Image("SkydiveMark").resizable() }
+            .scaleEffect(compact ? 1.185 : 1.235)
+            .mask {
+                ZStack {
+                    Image("SkydiveMark").resizable()
+                    Circle().frame(width:size*0.49,height:size*0.49)
+                }.frame(width:size,height:size)
+            }
             .accessibilityLabel("Skydive")
     }
 }

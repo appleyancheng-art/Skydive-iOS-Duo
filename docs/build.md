@@ -37,6 +37,17 @@ python3 Scripts/package-public.py
 
 ## 维护与回归
 
+**只改部署流程时，无需构建应用。** 入口为 [AGENTS.md](../AGENTS.md)。在仓库根目录运行以下检查。第一条用虚构数据模拟 Xcode，支持 Python 3.9+，不访问真机或网络。第二条在 Mac 上校验包内文件、构建号和最低系统版本。Windows 文件校验见[准备路径](windows.md)。维护包时将 [只读脚本](../tools/check-skydive-device.py)、[回归测试](../tests/test_device.py)和改动的文档一起纳入 `SHA256SUMS`，保持应用、回环和图标的固定摘要。
+
+```bash
+python3 -B tests/test_device.py
+bash tools/setup.sh check
+```
+
+可选实机环境预检和经机主授权的设备查询见[开发者支持排查](troubleshooting.md#xcode)。离线通过不替代手机验收。
+
+### 应用组件
+
 在 `App/` 下执行组件检查。需要兼容的 macOS 和 Metal。
 
 ```bash

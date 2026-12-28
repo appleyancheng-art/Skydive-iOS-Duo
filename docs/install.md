@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [给 Agent 的操作单](../AGENTS.md) · [故障对照表](troubleshooting.md)
 
-适用于公开版 0.30.0（82），2026 年 12 月 27 日整理。以下用 Mac 和数据线。Windows 先看 [另一条准备路径](windows.md)，进入 iPhone 后的步骤相同。已有可用部分就跳过，特别是证书、配对和 VPN。
+适用于公开版 0.30.0（82），部署指引更新于 2026 年 12 月 28 日。以下用 Mac 和数据线。Windows 先看 [另一条准备路径](windows.md)，进入 iPhone 后的步骤相同。已有可用部分就跳过，特别是证书、配对和 VPN。
 
 ## 一、先分清三种账号与两次信任
 
@@ -18,15 +18,16 @@
 
 ## 二、下载、验包、启动签名工具
 
-1. 下载 [Skydive-Duo-b82-Kit.zip](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.82/Skydive-Duo-b82-Kit.zip)，用系统归档实用工具解压到新目录，文件夹中应有 `Start.html`、`payload`、`config`、`tools` 和 `SHA256SUMS`。在 Finder 对文件夹点右键，选「服务 → 新建位于文件夹位置的终端窗口」，或在终端输入 `cd` 和一个空格，再拖入已解压文件夹并回车。
+1. 取[完整部署包](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.82-deploy.1/Skydive-Duo-b82-Kit.zip)，核对[本次校验清单](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.82-deploy.1/RELEASE-SHA256.txt)后解压到新目录。也可由 Codex 按 [Mac 下载与校验](../AGENTS.md#download)自动完成。进入含 `Start.html`、`payload`、`config`、`tools`、`tests` 和 `SHA256SUMS` 的文件夹。原 82 发行包不含新增检测脚本，勿混用两份清单。在 Finder 对文件夹点右键，选「服务 → 新建位于文件夹位置的终端窗口」。
 2. 阅读 [脚本](../tools/setup.sh) 后运行。脚本没有询问账号或密码的步骤。
 
 ```bash
 bash tools/setup.sh check
-bash tools/setup.sh prepare
 ```
 
-`check` 只读检查。`prepare` 同时在常用安装路径查找 Sideloadly。若未找到，从 [sideloadly.io](https://sideloadly.io/) 获取 `SideloadlySetup.dmg`，只保存至当前包的 `downloads` 目录。可用 `bash tools/setup.sh fetch-signer` 单独取该快照。无需管理员权限运行脚本。若 Mac 已安装其他位置的版本，机主可直接打开该工具并手动载入 IPA。
+`check` 只检查文件。**自签、安装现成 IPA 无需预装 Xcode**，先按正常流程继续。排查开发者服务时，Mac 有 Python 3.9+ 和完整 Xcode 才运行 `python3 tools/check-skydive-device.py --host-only`，检查首次初始化及 iOS 映像。此命令不查询手机。已通过本机控制就跳过，缺少工具见[人工复核](troubleshooting.md#xcode)。
+
+已能打开构建 82 就跳过签名安装。已配对却反复「再试一次」直接看[检查手机排障](troubleshooting.md#retry)。需要安装时运行 `bash tools/setup.sh prepare` 在常用路径查找 Sideloadly。若未找到，从 [sideloadly.io](https://sideloadly.io/) 获取 `SideloadlySetup.dmg`，只保存至当前包的 `downloads` 目录。可用 `bash tools/setup.sh fetch-signer` 单独取该快照。无需管理员权限运行脚本。若 Mac 已安装其他位置的版本，机主可直接打开该工具并手动载入 IPA。
 
 | 文件 | 本次核验的 SHA-256 |
 | --- | --- |
@@ -59,7 +60,7 @@ bash tools/setup.sh open-ipa
 <a id="clashmi"></a>
 ## 五、Clash Mi 回环
 
-**操作前**　了解原 VPN 连接状态、当前主配置、所选节点和已有覆写，尽量只在设备本地记住这些选项。不要导出订阅链接。Clash Mi 连接后可能取代原 VPN，重连期间其他流量可能直连或改走订阅节点。经机主同意后再改动。已经通过回环并能完成本机测试的设备不需要更换 VPN。
+**操作前**　由机主在手机上核对原 VPN 连接状态、当前配置和覆写选择，勿向 Agent 展示订阅或节点。Clash Mi 连接后可能取代原 VPN，重连期间其他流量可能直连或改走订阅节点。经机主同意后再改动。已有可用回环就直接保留。
 
 1. 在 iPhone 打开 [Clash Mi 美区商店页面](https://apps.apple.com/us/app/clash-mi/id6744321968)，核对应用名和 ID `6744321968`。根据所在商店实际可用性安装，已有就复用。其他官方入口见 [Clash Mi 下载页](https://clashmi.app/download)。
 2. 进入「配置」，确认选中机主自己的可用主配置。**首次使用且空白**时，由机主直接在 Clash Mi 内添加自己有权使用的本地配置或订阅。先确认能正常启动。没有可用主配置且应用要求先添加时，停在这里说明所缺条件。三行覆写不能提供代理节点，仓库没有他人的订阅。无需改路由器。
@@ -79,10 +80,11 @@ tun:
 
 ## 六、本机配对
 
-1. 打开「Skydive → 设置 → 手机控制」，点「继续」或「重新连接」，按需允许本地网络。若有可用配对直接跳到完成。若出现多个设备，只选这台 iPhone。
+1. 机主同意在本机截图和模拟触控后，打开「Skydive → 设置 → 手机控制」，点「继续」或「重新连接」，按需允许本地网络。有可用配对跳到第 3 步。若出现多个设备，由机主确认这台 iPhone。
 2. 首次配对点「开始配对」。停留至六位码出现，机主自己记住。进入 iPhone「设置 → 隐私与安全性 → 开发者模式 → 与 Skydive 配对」，按提示由机主输入锁屏密码和这一次的配对码。不要在聊天里输入数字。超时就返回应用生成新码。
-3. 返回 Skydive，保持 Wi-Fi 开启、目标屏幕点亮，等待「屏幕已连接」「触摸控制就绪」，点「完成」。如果提示连接 Xcode，数据线接入电脑，在支持该 iOS 版本的 Xcode 中准备设备，完成后再试。
-4. 回环路由、开发者配对、触控送达分别验证。六位码可见仅代表流程已进入配对阶段。
+3. 返回 Skydive，保持 Wi-Fi 开启、目标屏幕点亮，等「屏幕已连接」「触摸控制就绪」同时出现，再点「完成」。明确提示连接 Xcode 时参照[设备支持检查](troubleshooting.md#xcode)。
+4. 若「正在检查你的 iPhone」后反复「再试一次」，即使只提示 Wi-Fi，先核实回环、权限和开发者模式，退出镜像，真机解锁全屏重试一次。仍失败就进入[独立排查流程](troubleshooting.md#retry)。先查 Mac，机主同意只读查询且确认唯一有线目标后再运行 `python3 tools/check-skydive-device.py`。不要盲目重签、改订阅或清配对。
+5. 回环路由、Mac 设备支持、Skydive 配对、屏幕和触控送达分别验证。检测脚本通过后仍要在手机上看结果。一次只让机主处理当前一步，默认不开语音共享和消息发送。
 
 <a id="test"></a>
 ## 七、请在真机上验收

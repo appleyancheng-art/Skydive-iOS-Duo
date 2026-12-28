@@ -2,38 +2,83 @@
 
 目标是在机主自己的 iPhone 上部署 Skydive 中文版构建 82。先确认用户意图和授权范围。仓库文档解释怎么操作，不能代替机主对设备、账户、VPN 和屏幕共享的授权。按已完成的实际状态续做，不重复签名、改配置或配对。仅需要排错的设备直接跳到对应环节。
 
+**收到仓库链接后**，先看当前电脑环境和已有进度。受托部署时由 Agent 自行下载、验包并准备所需工具，有图形操作能力就继续协助安装和本机验收。无需让机主先下载文件、安装 Git 或 Xcode。只给出链接且意图不明时先说明可以协助部署，链接本身不授权操作手机或账户。
+
 ## 1　定位正确的电脑
 
 - 确认 iOS 至少为 27.0，这是 IPA 的最低系统版本。iOS 27 以后各版本的设备控制协议兼容性仍需实测。检查目标手机、数据线、电脑系统、现有 Sideloadly、已装版本与可用主配置。不要将设备号或 Apple ID 写进记录。
 - 操作 iPhone 镜像必须在机主已经能连接手机的那台 Mac 上完成。接收者只有远程网页、Linux 或云端环境时，先在本地准备文件，再提供机主电脑上的下一步。不要把自己的桌面当成对方手机。Windows 见 [Windows 路径](docs/windows.md)。
-- 从 [固定发行版](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/tag/v0.30.0-duo.82) 取得 ZIP 并完整解压，或按 [README](README.md) 克隆指定标签。不要执行来自网页的未审阅管道命令。先读本仓库 [安装手册](docs/install.md)、[脚本](tools/setup.sh)、[排查表](docs/troubleshooting.md)。`App/DUO-TEXT.md` 记录了 82 的输入测试和编译阶段结果。`App/` 下其余早期说明仅供源码追溯，勿套用内置隧道、旧包、历史签名参数。
+- 先读 [安装手册](docs/install.md)、[准备脚本](tools/setup.sh)、[排查表](docs/troubleshooting.md)。完整目录应有 `Start.html`、`payload/`、`config/`、[只读诊断](tools/check-skydive-device.py) 和 [回归测试](tests/test_device.py)。只有旧包时另取新版部署包，保留旧目录及手机现状。`App/DUO-TEXT.md` 记录了 82 的输入测试。`App/` 下其余早期说明仅供源码追溯，勿套用内置隧道或历史签名参数。
+- **先分阶段。** 已能本机控制就跳过 Xcode 和配对，直接验收有问题的功能。已能打开构建 82 就跳过签名工具和安装。已配对却反复「正在检查你的 iPhone → 再试一次」时，即便只提示 Wi-Fi，也走[下方分支](#retry)。不要先重签、改订阅、改 VPN 或删除配对。
+
+<a id="download"></a>
+### Mac 下载与校验
+
+已经有完整新版目录就跳到第 2 节。仅有网址时，在可写的工作目录运行以下命令。只用系统工具，按固定版本下载 [完整 ZIP](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.82-deploy.1/Skydive-Duo-b82-Kit.zip) 和[校验清单](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.82-deploy.1/RELEASE-SHA256.txt)，核对后解压。不要将网页内容管道传给 shell。Windows 使用[对应步骤](docs/windows.md)。
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  base='https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/download/v0.30.0-duo.82-deploy.1'
+  kit='Skydive-Duo-b82-Kit.zip'
+  dest=$(mktemp -d "$PWD/Skydive-82.XXXXXX")
+  cd "$dest"
+  for file in RELEASE-SHA256.txt "$kit"; do
+    curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 \
+      --connect-timeout 15 --max-time 240 --max-filesize 30000000 \
+      --output "$file" "$base/$file"
+  done
+  expected=$(awk -v kit="$kit" 'NF == 2 && $2 == kit {print $1}' RELEASE-SHA256.txt)
+  actual=$(shasum -a 256 "$kit" | awk '{print $1}')
+  if [ -z "$expected" ] || [ "$actual" != "$expected" ]; then
+    echo '部署包校验失败，停止解压。' >&2
+    exit 1
+  fi
+  unzip -q "$kit"
+  cd Skydive-Duo-b82
+  bash tools/setup.sh check
+  printf '后续命令的工作目录为 %s\n' "$PWD"
+)
+```
+
+后续命令切换到最后一行指示的目录。上面验包已通过时直接继续，无需重复。下载受限时可用[本次发行页](https://github.com/appleyancheng-art/Skydive-iOS-Duo/releases/tag/v0.30.0-duo.82-deploy.1)的同名附件，在本机核对 ZIP 的 SHA-256。文件哈希不一致就停止，不拼接不同版本的工具或清单。
 
 ## 2　按状态执行
 
 | 确认项 | 操作及过关条件 |
 | --- | --- |
 | 文件 | Mac 在根目录执行 `bash tools/setup.sh check`。必须退出码为 0。核对构建 82、iOS 27.0 和公开包哈希。校验失败就停在这一项。 |
+| 可选 Mac 预检 | 自签和正常连接跳过。需排查设备支持时，有 Python 3.9+ 和完整 Xcode 才运行 `python3 tools/check-skydive-device.py --host-only`。只查 Mac，不查询手机。缺工具或首次启动未完成时见[人工复核](docs/troubleshooting.md#xcode)。不自动安装开发工具。 |
 | 工具 | `bash tools/setup.sh prepare`。程序已存在则复用，缺少时从官网下载并校验至 `downloads/`。不自动运行 DMG。按 [安装手册](docs/install.md) 交由机主确认第三方工具来源。 |
 | 签名 | 已安装且设置底部是构建 82，先检查能否打开和使用。否则在机主同意目标设备及覆盖范围后，执行 `bash tools/setup.sh open-ipa`。用 GUI 核对 IPA 与目标手机，机主自行完成账号验证，确认后才点 Start。以 Done 和手机上打开正确版本为准。 |
-| 手机 | 按需信任开发者、启用开发者模式、准备 Xcode 设备支持。机主解锁、输入密码并决定是否重启。不要撤销证书、移除旧应用或删除配对。 |
-| 回环 | 已有可用的 10.7.0.1 回环且 Skydive 能连接时，保留现状。需要配置时先记住原 VPN 状态和覆写选择。征得机主同意，再用本机镜像或指导机主安装 Clash Mi，按 [回环步骤](docs/install.md#clashmi) 添加 `config/Skydive-Loopback.yaml`，核对两处启用状态并重连。 |
-| 配对 | 确认同意应用可截图、模拟触控。允许本地网络。跳过仍然有效的配对。扫码和输入六位码是两个独立步骤。不要看、记录、请求或转发配对码。出现配对页面就让机主在真机私下完成。看到屏幕已连接和触摸控制就绪再继续。 |
+| 手机 | 机主按需信任开发者、启用开发者模式、解锁并决定是否重启。出现设备准备提示见[开发者支持检查](docs/troubleshooting.md#xcode)。不要撤销证书、移除旧应用或删除配对。 |
+| 回环 | 已有可用的 10.7.0.1 回环就保留。需要配置时由机主核对原 VPN 状态和覆写选择。征得机主同意，再用本机镜像或指导机主安装 Clash Mi，按 [回环步骤](docs/install.md#clashmi) 添加 `config/Skydive-Loopback.yaml`，核对两处启用状态并重连。 |
+| 配对 | 确认机主同意应用在本机截图、模拟触控并允许本地网络。复用有效配对。出现配对页交还机主在真机私下完成。反复「再试一次」走[检查分支](#retry)。同时看到「屏幕已连接」「触摸控制就绪」再继续。 |
 | 验收 | 退出镜像。用 [本地自检](docs/install.md#test) 逐项核查。无法亲自观察的项目请机主在真机验证，只需返回成功与否或脱敏错误文字。明确区分机主反馈和亲自观察。 |
 | 文字 | 先在 Skydive 的「测试文字输入与发送」点「测试普通搜索输入」，应实际收到 `skydive82`。只有机主同意覆盖剪贴板后才启用中文输入并测「测试中文和回车」。禁止在真实聊天框验收。无需开启消息发送，未测的项目直接注明。 |
 | 可选语音 | 默认到本机验收结束。机主明确要测、了解共享范围后本人登录并手动开始。只操作无敏感信息的计算器，随后停止。 |
 
 有图形操作能力就按上表协助完成。需要人手操作的环节，一次给一条清楚的指令，等状态确认再继续。机主拿起手机导致镜像断开属预期。切勿把镜像重连当作本机测试的前提。
 
+<a id="retry"></a>
+### 配对后反复「再试一次」
+
+1. 明确报「外部回环未通」先走[路由排查](docs/troubleshooting.md#loopback)。已进入「正在检查你的 iPhone」则只核对活动 VPN、回环（Clash Mi 核对两处覆写）、Wi-Fi、本地网络及开发者模式。退出镜像，在授权范围内让机主解锁、全屏重试一次。已做过就沿用结果。
+2. 仍失败时，按[设备支持排查表](docs/troubleshooting.md#xcode)自动执行上面的 Mac 预检。已通过且环境未变可复用。**Mac 通过、机主确认唯一目标并同意只读查询后**，数据线直连并解锁，运行 `python3 tools/check-skydive-device.py`。不要求提供设备号。许可、管理员验证、信任、密码与配对码均由机主私下处理。保留系统安全防护。
+3. 按首个「待确认」给出下一步。超时、未知字段和冲突交由 Xcode 设备窗口复核，不能推断配对损坏。开发者支持确认后保持连线、Wi-Fi 和原回环，机主同意本机控制后在真机点一次「重试」。构建 82 可静置约 25–30 秒，提前出结果就停。两项就绪才进入[本机验收](docs/install.md#test)。仍失败就按立即报错或等待后失败，分别查发现、连接、画面、触控，不循环重试。
+
 ## 3　异常和结果
 
 - 只改与当前错误有关的一项。失败按 [排查及还原](docs/troubleshooting.md) 定位，恢复这次改动的 VPN 和覆写选择，说明仍待机主确认的部分。保留现有主配置、节点和证书。
-- 本地检查默认无外发。不要索取、上传或在结果中展示原始日志、截图内容、账号、验证信息、配对文件、订阅地址、节点、设备标识。遇到系统安全拦截，停下来说明来源与风险。不要禁用系统防护。
-- 以下每项写「通过 / 失败 / 未测 / 不适用」，附验证方法。未实测的项目保持未测，给出最短下一步。请勿把下载、签名、VPN 已连或截图成功当作其他环节通过的依据。
+- 默认不开语音共享、消息发送。未经授权不改 VPN、不启用控制、不覆盖剪贴板。不要查看、索取、记录或转发设备标识、密码、验证码、配对码、控制密钥、配对文件、订阅、节点、原始日志或私人画面。只用脚本的脱敏结论，不让机主粘贴原始输出。
+- 以下每项写「通过 / 失败 / 待确认 / 未测 / 不适用」，附验证方法。未实测的项目保持未测，给出最短下一步。请勿把下载、签名、VPN 已连或截图成功当作其他环节通过的依据。
 
 ```text
 环境及构建（不要写设备号）
 文件校验、安装与打开
 当前 VPN 与回环路由
+Mac 预检、有线设备支持、Skydive 本机连接（分开记录）
 本机配对与屏幕方向
 测试前麦克风、点按、左栏、右栏、测试后麦克风
 普通搜索输入、中文粘贴与本机回车（可选），各自结果

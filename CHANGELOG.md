@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2026-12-28 · v0.30.0-duo.82-deploy.1 · 部署流程更新
+
+- 从仓库链接可直接获取[同版部署包和清单](AGENTS.md#download)。自签无需预装 Xcode，Mac 下载、解压、验包不依赖 Git 或 Python。
+- 增加 [Mac 只读检测](tools/check-skydive-device.py) 和 [离线测试](tests/test_device.py)。区分 Mac 映像、手机开发者服务和 Skydive 控制就绪，兼容开发者模式的新旧字段。
+- [Agent 入口](AGENTS.md)、本地安装助手和手册加入[配对后反复重试](docs/troubleshooting.md#retry)分支。先核实回环、权限和镜像，再按需检查 Xcode。保留已有签名、订阅和配对。
+- 此次仅更新部署工具与文档。应用源码、原图标、IPA、回环配置均未变。
+
 ## 2026-12-27 · v0.30.0-duo.82
 
 - 恢复早期个人版浅蓝色花形图标，保留 Duo 内屏捕获、触控适配及分区滚动。

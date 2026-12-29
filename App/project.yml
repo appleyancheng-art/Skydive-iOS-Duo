@@ -1,5 +1,6 @@
 name: CellUseDemo
 options:
+  developmentLanguage: en
   deploymentTarget:
     iOS: "27.0"
 settings:

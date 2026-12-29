@@ -34,7 +34,7 @@ import CryptoKit
     func wait(onReady:@escaping @MainActor () -> Void) async throws -> String {
         let timeout = Task {
             try await Task.sleep(for:.seconds(300))
-            events.continuation.finish(throwing:GlideError("登录超时，请重试。"))
+            events.continuation.finish(throwing:GlideError("Sign-in timed out. Try again."))
         }
         defer {
             finished = true
@@ -50,7 +50,7 @@ import CryptoKit
                 switch status {
                 case .ready: onReady()
                 case .failed, .waiting:
-                    self.events.continuation.finish(throwing:GlideError("浏览器登录不可用，请改用验证码方式。"))
+                    self.events.continuation.finish(throwing:GlideError("Browser sign-in unavailable. Try the code option."))
                 default: break
                 }
             }
@@ -90,7 +90,7 @@ import CryptoKit
                 let response = "HTTP/1.1 200 OK\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nReturn to Skydive to finish."
                 connection.send(content:Data(response.utf8),completion:.contentProcessed { _ in connection.cancel() })
                 if let code, !code.isEmpty { self.events.continuation.yield(code) }
-                else { self.events.continuation.finish(throwing:GlideError("登录未获批准。")) }
+                else { self.events.continuation.finish(throwing:GlideError("Sign-in wasn’t approved.")) }
             }
         }
     }

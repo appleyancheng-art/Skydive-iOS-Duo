@@ -3,19 +3,12 @@ import Foundation
 // Keep timings, app build and fixed categories only. No command payloads or message text.
 struct GlideReport: Codable, Sendable {
     enum End: String, Codable {
-        case stopped, setupInterrupted, connectionFailed, phoneDisconnected, channelClosed
+        case stopped, setupInterrupted, connectionFailed, phoneDisconnected, screenStopped, channelClosed
         case serviceEnded, serviceError, confirmation, safetyBlocked, hangup, invalidEvent, replyFailed
     }
-    enum ControlExit: String, Codable {
-        case viewport, postActionTimeout, screenStream, deviceLocked, deviceBusy
-        case deviceOffline, connectionLost, transport, sessionEnded
-    }
-    var controlExit: ControlExit?
-    var actionAtExit: Kind?
-    var backgroundAtExit: Bool?
     enum Kind: String, Codable {
-        case launch, shortcut, home, move, click, drag, hold, scroll, hotkey, press, text, release, appSwitcher
-        case wait, sleep, inspect, confirm, hangup, feedback, unknown
+        case appSwitcher, launch, shortcut, screenshot, home, move, click, drag, hold, scroll, hotkey, press, text, send, release, gesture
+        case wait, sleep, inspect, confirm, hangup, feedback, ongoing, unknown
         init(command: String?) {
             guard let command, command.hasPrefix("computer.") else { self = .unknown; return }
             self = Kind(rawValue:String(command.dropFirst(9))) ?? .unknown
@@ -35,18 +28,18 @@ struct GlideReport: Codable, Sendable {
         case foregroundUniversal, backgroundUniversal
         var label: String {
             switch self {
-            case .alarmShortcut: "闹钟快捷指令"
-            case .paired: "已接受配对启动"
-            case .serviceUnavailable: "应用服务不可用"
-            case .launchRejected: "应用服务拒绝或无法确认启动"
-            case .launchTimeout: "应用服务超时"
-            case .launchExpired: "启动请求已过期"
-            case .foreground: "前台 · 已注册链接"
-            case .background: "后台 · 已注册链接"
-            case .foregroundUnknown: "前台 · 未识别链接"
-            case .backgroundUnknown: "后台 · 未识别链接"
-            case .foregroundUniversal: "前台 · 通用链接回退"
-            case .backgroundUniversal: "后台 · 通用链接回退"
+            case .alarmShortcut: String(localized:"Alarm shortcut")
+            case .paired: String(localized:"Paired launch accepted")
+            case .serviceUnavailable: String(localized:"App service unavailable")
+            case .launchRejected: String(localized:"App service declined or couldn’t confirm the launch")
+            case .launchTimeout: String(localized:"App service timed out")
+            case .launchExpired: String(localized:"Launch request expired")
+            case .foreground: String(localized:"Foreground · registered link")
+            case .background: String(localized:"Background · registered link")
+            case .foregroundUnknown: String(localized:"Foreground · unrecognized link")
+            case .backgroundUnknown: String(localized:"Background · unrecognized link")
+            case .foregroundUniversal: String(localized:"Foreground · universal link fallback")
+            case .backgroundUniversal: String(localized:"Background · universal link fallback")
             }
         }
     }
@@ -80,6 +73,8 @@ struct GlideReport: Codable, Sendable {
         var notice: Notice?
         var islandRequested: Bool?
         var screenMs: Int?
+        /// How long after a tap the screen last changed.
+        var movedMs: Int?
         var queueMs: Int?
         var batch: Int?
         var timedOut: Bool?
@@ -87,6 +82,9 @@ struct GlideReport: Codable, Sendable {
         var pickupMs: Int?
         var serviceMs: Int?
     }
+    /// The kinds of messages Skydive doesn't handle, without their content.
+    struct ServerEvent: Codable { let atMs: Int; let type: String }
+    var serverEvents: [ServerEvent]?
     // Never persist event identifiers, free-form messages or server payloads.
     var serviceCode: String?
     var errorReferencesLastReply: Bool?
@@ -110,8 +108,19 @@ struct GlideReport: Codable, Sendable {
         var audioSampleMs: Int?
         var signalDetected: Bool?
         var audioRestarts: Int?
+        var recordedFrames: Int?
         var tapFrames: Int?
         var tapDelayMs: Int?
+        var settledTaps: Int?
+        var chainedTaps: Int?
+        /// The reasoning effort asked for, or refused.
+        var effort: String?
+        /// When Skydive asked the assistant to go on.
+        var continuedAtMs: [Int]?
+        /// Start and length of each stretch of 8 seconds or more between two inputs.
+        var quietMs: [[Int]]?
+        /// When the assistant said that a long task was over.
+        var stoppedAtMs: [Int]?
         var movingFrames: Int?
         var settleLimitHits: Int?
         var navigationFrames: Int?
@@ -224,7 +233,7 @@ struct GlideReport: Codable, Sendable {
         do {
             try fs.copyItem(at:file,to:path)
             for older in archives.dropFirst(19) { try fs.removeItem(at:older) }
-        } catch { print("无法归档上一次运行。") }
+        } catch { print("Could not archive the previous run.") }
     }
     func delete() throws {
         usageTask?.cancel()
@@ -254,6 +263,7 @@ struct GlideReport: Codable, Sendable {
         lastWrite = ProcessInfo.processInfo.systemUptime
         persistSync(report)
     }
+    func effort(_ value: String) { report.performance?.effort = value }
     func connected() { report.connectionMs = elapsed }
     func firstSound() {
         if report.firstSoundMs == nil, let setup = report.phoneSetupMs {
@@ -304,13 +314,42 @@ struct GlideReport: Codable, Sendable {
         let count = report.performance?.audioRestarts ?? 0
         report.performance?.audioRestarts = count + 1
     }
-    private func markScreen(delay: TimeInterval? = nil) {
+    private func markScreen(delay: TimeInterval? = nil, moved: TimeInterval? = nil) {
         guard let index = report.actions.lastIndex(where:{ $0.result == .accepted || $0.link?.needsVerification == true }) else { return }
+        report.actions[index].movedMs = moved.map { Int(max(0,$0)*1000) }
         if let delay { report.actions[index].screenMs = Int(max(0,delay)*1000) }
         else { report.actions[index].timedOut = true }
     }
-    func tapFrame(delay: TimeInterval) {
-        markScreen(delay:delay)
+    func serverEvent(_ type: String?) {
+        // Names only. Anything that doesn't look like one could be content.
+        let name = type.flatMap { $0.range(of:"^[a-z][a-z_.]{0,59}$",options:.regularExpression) == nil ? nil : $0 } ?? "other"
+        var events = report.serverEvents ?? []
+        // Streams of the same message count once. Each accepted input matters.
+        if events.last?.type == name, name != "input.accepted" { return }
+        if events.count >= 200 { events.removeFirst() }
+        events.append(.init(atMs:elapsed,type:name))
+        report.serverEvents = events
+    }
+    func assistantStopped() {
+        let earlier = report.performance?.stoppedAtMs ?? []
+        report.performance?.stoppedAtMs = earlier + [elapsed]
+    }
+    func continued(failed: Bool = false) {
+        // -1 records that the phrase couldn't be made or sent.
+        let at = failed ? -1 : elapsed
+        let earlier = report.performance?.continuedAtMs ?? []
+        report.performance?.continuedAtMs = earlier + [at]
+    }
+    func chainedTap() {
+        let count = report.performance?.chainedTaps ?? 0
+        report.performance?.chainedTaps = count+1
+    }
+    func tapFrame(delay: TimeInterval, settled: Bool = false, moved: TimeInterval? = nil) {
+        if settled {
+            let count = report.performance?.settledTaps ?? 0
+            report.performance?.settledTaps = count+1
+        }
+        markScreen(delay:delay,moved:moved)
         report.performance?.tapFrames? += 1
         report.performance?.tapDelayMs? += Int(delay*1000)
     }
@@ -337,7 +376,11 @@ struct GlideReport: Codable, Sendable {
     func frameWait(since start: Double) {
         report.performance?.frameWaitMs += Int((ProcessInfo.processInfo.systemUptime-start)*1000)
     }
-    func frame(age: TimeInterval) {
+    func frame(age: TimeInterval, recorded: Bool = false) {
+        if recorded {
+            let before = report.performance?.recordedFrames ?? 0
+            report.performance?.recordedFrames = before+1
+        }
         let ms = Int(max(0,age)*1000)
         report.frames += 1
         report.frameAgeTotalMs += ms
@@ -354,6 +397,10 @@ struct GlideReport: Codable, Sendable {
         case .accepted:
             report.accepted += 1
             if report.performance?.firstInputMs == nil { report.performance?.firstInputMs = at }
+            if let before = report.performance?.lastInputMs, at-before >= 8000 {
+                let earlier = report.performance?.quietMs ?? []
+                if earlier.count < 200 { report.performance?.quietMs = earlier + [[before,at-before]] }
+            }
             report.performance?.lastInputMs = end
         case .processed, .ended: break
         default: report.declined += 1
@@ -362,11 +409,6 @@ struct GlideReport: Codable, Sendable {
         report.actions.append(.init(atMs:at,durationMs:end-at,kind:kind,result:result,
                                     scroll:scroll,region:region,notice:notice,islandRequested:islandRequested,queueMs:arrival.map { max(0,Int((start-$0)*1000)) },
                                     batch:report.performance?.batches,link:link,pickupMs:pickupMs,serviceMs:serviceMs))
-    }
-    func controlExit(_ reason: GlideReport.ControlExit, action: GlideReport.Kind?, background: Bool) {
-        report.controlExit = reason
-        report.actionAtExit = action
-        report.backgroundAtExit = background
     }
     func finish(_ reason: GlideReport.End) {
         report.end = reason
@@ -383,6 +425,12 @@ struct GlideReport: Codable, Sendable {
         // Keep periodic checkpoints off the main actor so live replies and waveform updates never stall on flash I/O.
         store.saveAsync(snapshot,to:file)
     }
+    /// A report can't be saved on a locked iPhone. Try again after unlocking.
+    func retry() {
+        guard store.failed else { return }
+        // A finished report already has its final times.
+        if sharingSince == nil && report.end != nil { store.saveAsync(report,to:file) } else { save() }
+    }
     private func persistSync(_ snapshot: GlideReport) {
         store.saveSync(snapshot,to:file)
     }
@@ -393,6 +441,8 @@ private final class DiagnosticsStore: @unchecked Sendable {
     private let lock = NSLock()
     private var generation: UInt64 = 0
     private var directoryPrepared = false
+    private var lastFailed = false
+    var failed: Bool { lock.withLock { lastFailed } }
 
     func saveAsync(_ snapshot: GlideReport, to file: URL) {
         let ticket: UInt64 = lock.withLock {
@@ -441,10 +491,12 @@ private final class DiagnosticsStore: @unchecked Sendable {
             #else
             try data.write(to:file,options:.atomic)
             #endif
+            lock.withLock { lastFailed = false }
         } catch {
             directoryPrepared = false
+            lock.withLock { lastFailed = true }
             // A storage failure must never interrupt phone control.
-            print("Glide 无法保存本地诊断信息。")
+            print("Glide could not save local diagnostics.")
         }
     }
 }

@@ -1,38 +1,52 @@
-# Skydive · iPhone Duo 文字输入试用版（原图标）
+# Skydive · iPhone Duo 84
 
-**by @做智能的姚老师**　·　0.30.0（构建 82）　·　iOS 27
+**by @做智能的姚老师** · 0.30.0（84） · iOS 27
 
-[安装、输入测试及故障定位](DUO-TEXT.md)　·　[内屏与手势](DUO-FIX.md)　·　[变更记录](CHANGELOG.md)
+[安装与微信验收](DUO-84.md) · [83 基线说明](DUO-83.md) · [第三方来源](THIRD_PARTY_NOTICES.md) · [NOTICE](NOTICE)
 
-本包沿用个人版 77 至 80 的浅蓝色花形图标、应用首页图案和实时活动标记。详见[图形及依赖来源](THIRD_PARTY_NOTICES.md)。
+以 83 的交付源码为基础，保留内外屏选屏、分区滚动、原图标和两种回环方案。参考 [Voice Pilot 的发送逻辑](https://github.com/MaoSource/skydive-voice-pilot/blob/a42378a9379a3f0d433634bbea074e295a27453d/Examples/CellUseDemo/GlideAccount.swift#L244-L246)，在回车后按新画面补点一次可见发送按钮。Duo 使用专用标记把补点限定到这次已获批准的草稿。模型负责看图，本机负责新画面、触控、时效和次数检查。
 
-这是基于 [Duo 公开版 80](https://github.com/appleyancheng-art/Skydive-iOS-Duo/tree/5c267194b4fbc668665f08a4b687191bc6d4b520) 的独立 App 源码。基线为 [wznyun 汉化版 v0.30.0-zh.1](https://github.com/wznyun/skydive-ios/releases/tag/v0.30.0-zh.1)。此版修正短英文搜索被送去粘贴和只输入 V 的问题。设置中可分别测试搜索词直接键入、中文粘贴与回车。公开版的活动屏幕选择、触控坐标、音频和分区滚动实现保留。
+运行 `bash Scripts/test-message-send.sh` 可单独检查发送分支。该脚本在临时目录编译实际处理片段，用本地替身模拟手机、剪贴板、帧及命令，无需登录。
 
-两个开关默认关闭。粘贴会覆盖系统剪贴板。首次试用请只做本机文字测试。构建 82 尚待真机验证，文档中的哈希适用于同期分发的未签名 IPA。
+## 在 Mac 重建未签名包
 
-### 重建和测试
-
-在解压目录里从 [Mac 构建步骤](DUO-FIX.md#在-mac-上重建) 开始。首次构建需联网取回固定版本依赖。`Scripts/build-macos.sh` 生成自用调试包。要对同一源码生成经过路径检查的未签名 IPA，可在干净的源码目录按以下顺序执行。
+使用 Xcode 27.3、XcodeGen、Python 3、Git、ripgrep、rustup 和 Rust 1.95.0，首次需要联网获取固定版本依赖。请把工程放在无空格的路径，保持 Config/Project.xcconfig 中的原标识和空签名团队，勿添加个人签名文件。先检查依赖及宏来源，再按本项目既有构建方式执行。
 
 ```bash
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 export RUSTUP_TOOLCHAIN=1.95.0
-export RUSTFLAGS="--remap-path-prefix=$HOME=/host --remap-path-prefix=$PWD=/src/app"
-bash Scripts/build-macos.sh
-xcodebuild -project CellUseDemo.xcodeproj -scheme CellUseDemo \
-  -skipMacroValidation -disableAutomaticPackageResolution -configuration Debug \
-  -destination 'generic/platform=iOS' -derivedDataPath .build/DerivedData \
-  CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+rustup target add --toolchain "$RUSTUP_TOOLCHAIN" aarch64-apple-ios aarch64-apple-ios-sim
+python3 Scripts/test-bootstrap.py
+python3 Scripts/bootstrap.py
+bash Scripts/build-glide-pairing.sh
+xcodegen generate --spec project.yml
+xcodebuild -resolvePackageDependencies -project CellUseDemo.xcodeproj -scheme CellUseDemo \
+  -clonedSourcePackagesDirPath "$PWD/.build/DerivedData/SourcePackages"
+```
+
+默认构建外部回环版。在同一终端执行以下命令。需要内置隧道时将第一行改成 `FLAVOR=Tunnel`，执行同一段命令。两种工程共用 Xcode 工程文件，请顺序编译。
+
+```bash
+FLAVOR=''
+set -eu
+SPEC=project.yml
+extra=''
+if [ "$FLAVOR" = Tunnel ]; then SPEC=project-tunnel.yml; extra=--embedded; fi
+xcodegen generate --spec "$SPEC"
+xcodebuild -project CellUseDemo.xcodeproj -scheme CellUseDemo -skipMacroValidation -disableAutomaticPackageResolution -skipPackageUpdates -configuration Debug \
+  -destination 'generic/platform=iOS' -derivedDataPath ".build/Build84$FLAVOR" \
+  -clonedSourcePackagesDirPath "$PWD/.build/DerivedData/SourcePackages" \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO \
   GCC_GENERATE_DEBUGGING_SYMBOLS=NO SWIFT_SERIALIZE_DEBUGGING_OPTIONS=NO \
   "OTHER_SWIFT_FLAGS=\$(inherited) -file-prefix-map $HOME=/src -debug-prefix-map $HOME=/src" \
   "OTHER_CFLAGS=\$(inherited) -ffile-prefix-map=$HOME=/src" build
-bash Scripts/test-duo-text.sh
-cargo test --manifest-path .build/glide-pairing/Rust/Cargo.toml --locked -p device-hub-ffi --lib
-bash Scripts/test-live.sh
-python3 Scripts/package-public.py
+python3 Scripts/package-public.py --derived-data ".build/Build84$FLAVOR" $extra
 ```
 
-输出在 `.build/Skydive-Duo-b82-OriginalIcon-unsigned.ipa`。保留 `Config/Project.xcconfig` 原始标识，避免写入个人签名信息。下方为上游历史资料，其中旧版号、内置隧道或 ASCII 限制不适用于本版实时会话。
+经过检查的 IPA 写入 `.build/Skydive-Duo-b84-OriginalIcon-unsigned.ipa` 或 `.build/Skydive-Duo-b84-NetworkExtension-unsigned.ipa`。首次在本机完成 `swift test` 和 `swift test --package-path Runtime` 后，可用 `bash Scripts/test-duo84.sh` 运行离线回归。测试会在 Mac 上使用 Metal、临时文件和本机模拟回调，需允许相应的编译工具访问。
+
+以下保留上游历史文档。旧版号、旧版签名方式、ASCII 限制和 82 的验包信息只适用于各自的历史版本。
 
 ---
 

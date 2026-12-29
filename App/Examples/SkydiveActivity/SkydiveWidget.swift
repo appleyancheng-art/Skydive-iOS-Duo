@@ -23,7 +23,15 @@ private struct Badge: View {
     }
 }
 
-@main struct SkydiveWidget: Widget {
+@main struct SkydiveWidgets: WidgetBundle {
+    var body: some Widget {
+        SkydiveWidget()
+        PairingWidget()
+        CarPlayWidget()
+    }
+}
+
+struct SkydiveWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for:SkydiveAttributes.self) { context in
             HStack(spacing:14) {
@@ -40,7 +48,7 @@ private struct Badge: View {
                     } else if let note = context.state.feedbackNote, note.needsAlert {
                         Text(verbatim:note.text).font(.subheadline).lineLimit(3).privacySensitive()
                     } else {
-                        Text(context.state.sharingActive ? "正在共享屏幕和麦克风" : context.state.title)
+                        Text(context.state.sharingActive ? String(localized:"Sharing screen and microphone") : context.state.title)
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
@@ -132,7 +140,67 @@ private struct VoiceBars: View {
         .frame(width:27,height:20)
         .animation(reduceMotion ? nil : .easeOut(duration:0.12),value:levels)
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel("麦克风电平")
-        .accessibilityValue("\(levels.max() ?? 0) / 8")
+        .accessibilityLabel("Microphone level")
+        .accessibilityValue("\(levels.max() ?? 0) of 8")
+    }
+}
+
+/// The code and the steps to enter it, visible while Settings is in front.
+struct PairingWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for:PairingAttributes.self) { context in
+            HStack(spacing:14) {
+                Badge(size:48)
+                PairingGuide(code:context.attributes.code,paired:context.state.paired,expired:context.isStale)
+            }.padding(18)
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { Badge(size:40) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    PairingGuide(code:context.attributes.code,paired:context.state.paired,expired:context.isStale)
+                        .padding(.horizontal,8).padding(.bottom,6)
+                }
+            } compactLeading: {
+                Badge(size:22)
+            } compactTrailing: {
+                if context.state.paired { PairedMark() }
+                else if context.isStale { Image(systemName:"clock.badge.exclamationmark").foregroundStyle(.orange).accessibilityLabel("Code expired") }
+                else {
+                    Text(verbatim:context.attributes.code).font(.subheadline.weight(.bold)).monospacedDigit()
+                        .foregroundStyle(.cyan).lineLimit(1).fixedSize().privacySensitive()
+                }
+            } minimal: {
+                if context.state.paired { PairedMark() }
+                else { Image(systemName:"key.fill").foregroundStyle(.cyan).accessibilityLabel("Skydive pairing code") }
+            }
+        }
+    }
+}
+
+private struct PairedMark: View {
+    var body: some View {
+        Image(systemName:"checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel("Paired")
+    }
+}
+
+private struct PairingGuide: View {
+    let code: String
+    let paired: Bool
+    let expired: Bool
+    var body: some View {
+        VStack(alignment:.leading,spacing:4) {
+            if paired {
+                Text("Paired").font(.headline)
+                Text("Tap to return to Skydive and finish setup.").font(.subheadline).foregroundStyle(.secondary)
+            } else if expired {
+                Text("Code expired").font(.headline)
+                Text("Tap to return to Skydive and restart pairing.").font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                Text(verbatim:code).font(.system(size:32,weight:.bold,design:.monospaced)).tracking(3)
+                    .foregroundStyle(.cyan).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
+                Text("Settings → Privacy & Security → Developer Mode").font(.subheadline)
+                Text("Tap Pair with Skydive, then enter this code.").font(.subheadline).foregroundStyle(.secondary)
+            }
+        }.frame(maxWidth:.infinity,alignment:.leading)
     }
 }

@@ -1,0 +1,249 @@
+import Foundation
+import CellUse
+
+// This only simulates an app that handles Return and a chat where Return
+// leaves the draft in place. The model's visual decisions are fixture inputs.
+typealias Body = [String:Any]
+@MainActor enum Clock {
+    static var time: Double = 100
+    static var date: Date { Date(timeIntervalSince1970:time) }
+}
+enum Key: Equatable { case `return`, character(Character) }
+enum Mod { case command }
+enum Action: Equatable {
+    case keyTap(Key,modifiers:[Mod]), releaseAllInput, touch(PhoneInputEvent)
+}
+enum CellUseRuntime {
+    static func nativeCommand(_ event:PhoneInputEvent,width:Int,height:Int,orientation:Int) -> Action {
+        .touch(event)
+    }
+}
+@MainActor enum ClipboardPaste {
+    enum Outcome { case pasted, clipboardKept, unavailable }
+    static var available = true
+    static var outcome = Outcome.pasted
+    static func paste(_ text:String,valid:() -> Bool,commandV:() async throws -> Void) async throws -> Outcome {
+        guard valid(), outcome != .unavailable else { return .unavailable }
+        try await commandV()
+        return outcome
+    }
+}
+@MainActor final class FakeDevice {
+    let id = UUID()
+    var loseKeyReceipt = false
+    var commands = [Action]()
+    var returns:Int { commands.filter { $0 == .keyTap(.return,modifiers:[]) }.count }
+    var taps:[PhoneInputEvent] { commands.compactMap { if case .touch(let t) = $0 { return t }; return nil } }
+    func command(_ value:Action) async throws {
+        commands.append(value)
+        if loseKeyReceipt, value == .keyTap(.return,modifiers:[]) { throw GlideError("no receipt") }
+    }
+}
+@MainActor final class Screen {
+    var session: FakeDevice? = FakeDevice()
+    var inputReady = true, backgrounded = true
+    var latestFrame: Bool? = true
+}
+@MainActor final class Flow {
+    let model = Screen()
+    var device:FakeDevice? { model.session }
+    var phone:FakeDevice { model.session! }
+    var sendGuard = SendGuard(), textDraft = DuoText.Draft(), feedback = NavigationFeedback()
+    var chain = TapChain()
+    let queue = (halted:false,paused:false)
+    var cursor:GlideCursor
+    var transition = UUID(), generation = UUID(), approval:ActionApproval = .full
+    var frameTime = Clock.date, shareAfter = Date.distantPast, lastAction = Date.distantPast
+    var inputs = 0, streaming = true, checking = false, touching = false, leftApp = true
+    var enabled = false, pasteEnabled = true, audioReady = true, quietInput = false, car = false
+    var outsideApp:Bool { leftApp }
+    var touchAllowed:Bool { leftApp && model.backgrounded }
+    var scrollInFlight = false
+    let inputOrientation = 0
+    var originalSize:CGSize { .init(width:cursor.width,height:cursor.height) }
+    init(width:Int=720,height:Int=1500) {
+        cursor = GlideCursor(width:width,height:height)
+        ClipboardPaste.outcome = .pasted
+    }
+    func valid(_ frame:Bool) -> Bool { frame }
+    func avoidIsland(_ points:[CGPoint],issue:inout GlideReport.Result) async throws {}
+    func steady(_ point:CGPoint,_ model:Screen) async -> Bool { false }
+    func publish(_ delay:Double=0.85) {
+        Clock.time += delay
+        guard Clock.date > shareAfter else { return }
+        feedback.published(at:Clock.time)
+        frameTime = Clock.date
+        /*PUBLISH*/
+    }
+    func execute(_ body:Body,count:Int=1,age:Double=0,expected:Bool=true,line:Int = #line) async {
+        let done = await dispatch(body,count:count,age:age)
+        precondition(done == expected,"Unexpected dispatch at line \(line), expected \(expected)")
+    }
+    private func dispatch(_ body:Body,count:Int,age:Double) async -> Bool {
+        let kind=body["type"] as? String
+        let began = Clock.time, arrival = began-age
+        let current=transition, owner=generation, model=self.model, index=0
+        let updates: [Body] = Array(repeating:["command":body],count:count)
+        /*CLASSIFY*/
+        var queued=false, navigated=false, tapped=false, clipboardKept=false, verticalScroll=false
+        var scrollStep:GlideReport.Scroll?, scrollRegion:GlideReport.ScrollRegion?
+        var scrollFocus:CGPoint?, tapPoint:CGPoint?
+        var issue=GlideReport.Result.paused
+        do {
+            /*PRECHECK*/
+            /*FRESH*/
+            guard try cursor.contact(body) == nil else { return false }
+            if kind == "computer.wait" { return true
+            /*RETURN*/
+            /*INPUT*/
+            _ = (clipboardKept,scrollStep,scrollFocus,scrollRegion)
+            if tapped || navigated {
+                feedback.began(at:lastAction,vertical:verticalScroll,tap:tapped,target:tapPoint)
+                if navigated { cursor = cursor.cleared }
+            }
+            return true
+        } catch {
+            /*FAIL*/
+            return false
+        }
+    }
+}
+@main struct SendChecks {
+    @MainActor static func main() async throws {
+        func text(_ s:String)->Body { ["type":"computer.text","text":s] }
+        let enter=text("[[skydive:send]]")
+        let button=text("[[skydive:send-button 628 1112]]")
+        let draft=text("今天天气不错🙂")
+        func ready(_ f:Flow) async {
+            await f.execute(draft)
+            f.publish()
+        }
+        func pending(_ f:Flow) async {
+            await ready(f)
+            await f.execute(enter)
+            precondition(f.phone.returns==1 && f.phone.taps.isEmpty)
+            precondition(f.textDraft.reviewing(at:Clock.time) && !f.textDraft.reviewing(at:Clock.time+16))
+        }
+        // The simulated service sees an outgoing bubble and sends no fallback.
+        let outgoing=Flow()
+        await pending(outgoing); outgoing.publish()
+        await outgoing.execute(enter,expected:false)
+        precondition(outgoing.phone.returns==1 && outgoing.phone.taps.isEmpty)
+        // The simulated service sees an unchanged draft and a visible Send.
+        for mode in ActionApproval.allCases {
+            for (w,h,x,y) in [(720,1500,638,997),(1024,720,891,433),(720,1024,654,759),(1500,720,1350,576)] {
+                for restored in [true,false] {
+                    let f=Flow(width:w,height:h)
+                    f.approval=mode; f.enabled = mode == .confirm
+                    ClipboardPaste.outcome = restored ? .pasted : .clipboardKept
+                    await ready(f)
+                    if mode == .confirm { f.textDraft.question(arrival:Clock.time); f.publish(1.1) }
+                    await f.execute(enter); f.publish()
+                    let cmd=text("[[skydive:send-button \(x) \(y)]]")
+                    await f.execute(cmd)
+                    f.publish()
+                    await f.execute(cmd,expected:false)
+                    await f.execute(enter,expected:false)
+                    precondition(f.phone.commands == [.keyTap(.character("v"),modifiers:[.command]),.keyTap(.return,modifiers:[]),.touch(.tap(x:Double(x)/Double(w),y:Double(y)/Double(h)))])
+                }
+            }
+        }
+        print("24 draft-retained cases: 3 approval modes × 4 viewports × 2 clipboard outcomes, one Return and exactly one tap")
+        for fail in 0..<13 {
+            let f=Flow()
+            await pending(f)
+            if fail != 0 { f.publish() }
+            switch fail {
+            case 0: break
+            case 1: f.model.latestFrame=false
+            case 2: f.checking=true
+            case 3: f.model.inputReady=false
+            case 4: f.audioReady=false
+            case 5: f.quietInput=true
+            case 6: f.publish(16)
+            case 7: f.textDraft.clear(); f.transition=UUID()
+            case 8: f.leftApp=false
+            case 9: f.streaming=false
+            case 10: break // batch
+            case 11: break // queued before the new frame
+            case 12: Clock.time += 1.7 // stale frame
+            default: fatalError()
+            }
+            await f.execute(button,count:fail == 10 ? 2:1,age:fail == 11 ? 0.2:0,expected:false)
+            precondition(f.phone.returns==1 && f.phone.taps.isEmpty)
+        }
+        let stale=Flow()
+        await ready(stale)
+        await stale.execute(enter,age:0.2,expected:false)
+        precondition(stale.phone.commands.count==1)
+        stale.publish()
+        await stale.execute(enter); stale.publish()
+        await stale.execute(button)
+        precondition(stale.phone.returns==1 && stale.phone.taps.count==1)
+        // The visible paste may precede the clipboard restoration reply.
+        // A command queued in that interval cannot act on the old view. A
+        // separate request made after the next image may still send once.
+        let early=Flow()
+        await ready(early)
+        await early.execute(enter,age:1.15,expected:false)
+        precondition(early.phone.returns==0)
+        early.publish()
+        await early.execute(enter)
+        precondition(early.phone.returns==1)
+        let twice=Flow()
+        await ready(twice)
+        for _ in 0..<2 { await twice.execute(enter,age:0.1,expected:false); twice.publish() }
+        await twice.execute(enter,expected:false)
+        precondition(twice.phone.returns==0)
+        let lost=Flow()
+        await ready(lost); lost.phone.loseKeyReceipt=true
+        await lost.execute(enter,expected:false); lost.publish()
+        await lost.execute(enter,expected:false)
+        await lost.execute(button,expected:false)
+        precondition(lost.phone.returns==1 && lost.phone.taps.isEmpty)
+        print("Stale preflight may retry once. Lost receipt, delayed frame, state changes, repeated commands and batches stopped")
+        let disabled=Flow()
+        disabled.approval = .confirm; await ready(disabled)
+        disabled.textDraft.question(arrival:Clock.time); disabled.publish(1.1)
+        await disabled.execute(enter,expected:false); disabled.publish()
+        await disabled.execute(button,expected:false)
+        precondition(disabled.phone.returns==0 && disabled.phone.taps.isEmpty)
+        let denied=Flow()
+        ClipboardPaste.outcome = .unavailable
+        await denied.execute(draft,expected:false); denied.publish()
+        await denied.execute(enter,expected:false)
+        precondition(denied.phone.commands.isEmpty)
+        let bare=Flow()
+        await bare.execute(button,expected:false)
+        await bare.execute(enter,expected:false)
+        await bare.execute(["type":"computer.press","key":"return"])
+        bare.publish()
+        await bare.execute(enter,expected:false)
+        precondition(bare.phone.returns==0 && bare.phone.taps.isEmpty)
+        let form=Flow()
+        await form.execute(text("search")); form.publish()
+        await form.execute(["type":"computer.click","x":622,"y":1070])
+        precondition(form.phone.taps.count==7 && form.phone.returns==0)
+        let sendCursor=GlideCursor(width:720,height:1500)
+        for value in ["0 60","720 660","-8 120","35 0","320 1477","99  300","100.2 500","10 300 3","90 inf","001+ 200","88 11","300 900]]junk[[3"] {
+            let cmd=text("[[skydive:send-button \(value)]]")
+            precondition(sendCursor.messageButton(cmd)==nil && GlideCursor.pastes(cmd)==nil)
+        }
+        for bad in [["count":true],["count":2],["modifiers":["control"]],["keys":["return"]],["character":"x"],["clicks":2]] as [Body] {
+            precondition(sendCursor.messageButton(button.merging(bad) { _,new in new })==nil)
+        }
+        precondition(GlideCursor(width:720,height:1500,car:true).messageButton(button)==nil)
+        for mode in ActionApproval.allCases {
+            for on in [true,false] {
+                let prompt=mode.messageInstructions(sendingEnabled:on)
+                let active=mode != .confirm || on
+                precondition(prompt.contains("Messaging is disabled") != active)
+                for s in ["[[skydive:send-button X Y]]","[[skydive:send]]","new matching outgoing bubble","COMPLETE unchanged draft","WeChat","never attempted the key"] {
+                    precondition(prompt.contains(s) == active)
+                }
+                precondition(!prompt.contains("Never retry or click Send after a submission"))
+            }
+        }
+        print("Draft-only, search, normal Return, malformed markers, invalid coordinates, CarPlay and live prompt variants passed")
+    }
+}

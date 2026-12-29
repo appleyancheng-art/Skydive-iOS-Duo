@@ -1,11 +1,11 @@
 #!/bin/bash
-# Skydive Duo 82. Review before running. No account, device or network configuration access.
+# Skydive Duo 84. Review before running. No account, device or network configuration access.
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 unset CDPATH
 cd -P "$(dirname "$0")/.."
 umask 077
-ipa=payload/Skydive-Duo-b82-OriginalIcon-unsigned.ipa
+ipa=payload/Skydive-Duo-b84-OriginalIcon-unsigned.ipa
 yaml=config/Skydive-Loopback.yaml
 installer=downloads/SideloadlySetup.dmg
 url=https://sideloadly.io/SideloadlySetup.dmg
@@ -19,26 +19,36 @@ integrity() {
   [ "$got" = "$2" ] || fail "SHA-256 不匹配 $1。请重新取得对应版本，不要继续安装。"
 }
 verify() {
-  for dir in config payload docs docs/assets tools; do
+  for dir in config payload docs docs/assets tools skills skills/skydive-duo skills/skydive-duo/scripts; do
     [ -d "$dir" ] && [ ! -L "$dir" ] || fail "目录缺失或为链接 $dir"
   done
-  integrity "$ipa" c4cd72979a77c15a88dd7dcc2d806bf7d49308897eff877eddbd8642034cc79c
+  set -- payload/*.ipa
+  [ "$#" -eq 1 ] && [ "$1" = "$ipa" ] || fail 'payload 只能保留本版外部回环 IPA。请在新目录重取 84 完整包。'
+  integrity "$ipa" a9573817cc241a80adbe6a066bcc7815b60e0f6f4d704552e513c4c123e57104
   integrity "$yaml" db0bd068d52eebd991d6286a3c78ccc226181e5ef245f32447d302e7e9373d53
   integrity docs/assets/clash-mi.png 1543085abd60613f34fc37bfdfb285b076baf5cb4ab21ce3e6c010cad7886982
-  integrity docs/assets/loopback.png d719efaa90b3cf4e2e0117e6dc6873aaeb0677172a92b41f68856dd7649b09d5
+  integrity docs/assets/loopback.png c5d05bbf4bd78dee7a54f045bf259a0537ee813acde7b198cf7cbbed3ac25431
   [ -f SHA256SUMS ] && [ ! -L SHA256SUMS ] || fail '校验清单缺失'
+  [ -s SHA256SUMS ] && grep -Fq "  $ipa" SHA256SUMS && grep -Fq '  skills/skydive-duo/SKILL.md' SHA256SUMS || fail '请使用 84 同版部署清单'
   shasum -a 256 -c SHA256SUMS || fail '校验清单未通过'
   unzip -tq "$ipa" >/dev/null || fail 'IPA 压缩数据异常'
   if [ "$(uname -s)" = Darwin ]; then
     base=Payload/CellUseDemo.app
+    plugins=$(unzip -Z1 "$ipa" | awk '/\.appex\/Info\.plist$/ {print}')
+    [ "$plugins" = "$base/PlugIns/SkydiveActivity.appex/Info.plist" ] || fail '扩展列表不符，请选择外部回环版'
     for part in "$base" "$base/PlugIns/SkydiveActivity.appex"; do
       value=$(unzip -p "$ipa" "$part/Info.plist" | plutil -extract CFBundleVersion raw -)
-      [ "$value" = 82 ] || fail '主应用或扩展版本不符'
+      [ "$value" = 84 ] || fail '主应用或扩展版本不符'
+      expected_id=com.raynan.celluse
+      if [ "$part" != "$base" ]; then expected_id=$expected_id.activity; fi
+      actual_id=$(unzip -p "$ipa" "$part/Info.plist" | plutil -extract CFBundleIdentifier raw -)
+      [ "$actual_id" = "$expected_id" ] || fail '签名前的应用或扩展标识不符'
     done
     os=$(unzip -p "$ipa" "$base/Info.plist" | plutil -extract MinimumOSVersion raw -)
     [ "$os" = 27.0 ] || fail 'iOS 最低版本不符'
   fi
-  printf '\n文件检查通过 · 构建 82 · iOS 27.0+ · 未签名\n'
+  printf '\n文件检查通过 · 构建 84 · iOS 27.0+ · 未签名\n'
+  printf '本版使用外部回环，保留已有可用配置。安装文件为 %s\n' "$PWD/$ipa"
   printf '仅验证了本地文件，真机、VPN 和配对状态均未检查。\n'
 }
 locate_signer() {

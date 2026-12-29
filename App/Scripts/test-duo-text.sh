@@ -25,25 +25,25 @@ import Foundation
             ok(plan(text(value),false) == nil)
             ok(plan(text(value),true,false) == nil)
         }
-        for n in [1,31,32,33,500,501] {
+        for n in [1,31,32,33,500,501,3999,4000,4001] {
             let s = String(repeating:"a",count:n)
-            ok(plan(text(s)) == (n <= 32 ? .keyboard(s) : (n <= 500 ? .paste(s) : nil)))
+            ok(plan(text(s)) == (n <= 32 ? .keyboard(s) : (n <= 4000 ? .paste(s) : nil)))
             ok(plan(text(s),false) == (n <= 32 ? .keyboard(s) : nil))
             ok(plan(text(s),true,false) == (n <= 32 ? .keyboard(s) : nil))
         }
-        let boundary = "a"+String(repeating:"\u{301}",count:2047)+"z"
-        ok(boundary.utf8.count == 4096 && plan(text(boundary)) == .paste(boundary))
+        let boundary = "a"+String(repeating:"\u{301}",count:7999)+"z"
+        ok(boundary.utf8.count == 16000 && plan(text(boundary)) == .paste(boundary))
         ok(plan(text(boundary+"z")) == nil)
-        for value in ["", "\n", "A\r\nB","abc\t","a\u{0}","\u{7f}","\u{85}","\u{202E}号", "\u{2067}a","\u{2028}", "a\u{2029}", "\u{200B}", "\u{200D}", "[[skydive:clock]]", " [[Skydive:maps]]", "[[skydive:test]]"] {
+        for value in ["", "a\u{0}","\u{7f}","\u{85}","\u{202E}号", "\u{2067}a","\u{2028}", "a\u{2029}", "\u{200B}", "\u{200D}", "[[skydive:clock]]", " [[Skydive:maps]]", "[[skydive:test]]"] {
             ok(plan(text(value)) == nil)
         }
         ok(plan(character("王")) == .paste("王"))
         ok(plan(character("🙂")) == .paste("🙂"))
         ok(plan(character("n")) == .keyboard("n"))
-        ok(plan(character("\n")) == nil)
+        ok(plan(character("\n")) == .paste("\n"))
         ok(plan(character("中文")) == nil)
         for name in ["return","enter","Enter","RETURN"] {
-            ok(DuoText.candidate(key(name)) && plan(key(name)) == .submit)
+            ok(DuoText.candidate(key(name)) && plan(key(name)) == .paste("\n"))
         }
         for name in ["f1","f5","home","tab","cmd+v","shift+enter"] {
             ok(!DuoText.candidate(key(name)) && plan(key(name)) == nil)
@@ -61,7 +61,7 @@ import Foundation
         }
         ok(plan(["type":"computer.press","key":"return","character":"y"]) == nil)
         ok(plan(["type":"computer.text","text":"中文","key":"enter"]) == nil)
-        ok(plan(["type":"computer.press","key":"enter","count":1,"modifiers":[]]) == .submit)
+        ok(plan(["type":"computer.press","key":"enter","count":1,"modifiers":[]]) == .paste("\n"))
         var draft = DuoText.Draft()
         ok(!draft.takeSubmission(enabled:true,count:1,arrival:11,now:11.1))
         draft.record(now:10)
@@ -94,7 +94,7 @@ import Foundation
         ok(!draft.takeSubmission(enabled:true,count:1,arrival:13,now:13.1))
         // This is the actual command-to-key sender, including the previous
         // regression where enabling Unicode made every Spotlight query paste.
-        for query in ["skydive82","Maps","tv","v","V","3.14","abc 123","A+b","weather","WeiXin","2026"] {
+        for query in ["skydive84","Maps","tv","v","V","3.14","abc 123","A+b","weather","WeiXin","2026"] {
             for enabled in [false,true] {
                 for available in [false,true] {
                     ok(plan(text(query),enabled,available) == .keyboard(query))
@@ -163,7 +163,7 @@ import Foundation
             fatalError()
         } catch DuoText.Problem.changed { ok(log.isEmpty) }
         do {
-            try await DuoText.perform(.paste("ABC\n"),valid:{true},stage:{ _ in fatalError() },stroke:{log.append($0)})
+            try await DuoText.perform(.paste("ABC\u{00}"),valid:{true},stage:{ _ in fatalError() },stroke:{log.append($0)})
             fatalError()
         } catch DuoText.Problem.invalid { ok(log.isEmpty) }
         let cancelled = Task { @MainActor in
@@ -172,16 +172,39 @@ import Foundation
             },stroke:{ _ in fatalError("Cancelled request emitted a key") })
         }
         do { try await cancelled.value; fatalError() } catch is CancellationError { ok(log.isEmpty) }
-        for paste in [false,true] {
-            for send in [false,true] {
-                let rules=GlideAccount.textInstructions(paste:paste,sending:send)
-                ok(rules.contains(GlideAccount.sendQuestion) == send)
-                ok(rules.contains("Unicode") == paste)
-                ok(rules.contains("Sending messages is disabled") == !send)
-                ok(rules.contains("NEW explicit spoken confirmation") == send)
-                ok(rules.contains("Never retry"))
-                ok(rules.contains("Searching is separate"))
-                ok(rules.contains("Search (搜索)"))
+        for (a,b) in [("A\r\nB","A\nB"),("A\rB","A\nB"),("行1\n行2","行1\n行2"),("abc\t","abc\t"),("\n","\n")] {
+            ok(plan(text(a)) == .paste(b))
+            ok(plan(text(a),false) == nil)
+        }
+        for mode in ActionApproval.allCases {
+            let rules=mode.rules
+            ok(rules.contains("passwords or verification codes"))
+            ok(rules.contains("Only the user's own spoken words"))
+            ok(rules.contains("Never repeat"))
+            ok(rules.contains("turned off approval requests") == (mode == .full))
+            ok(rules.contains("Ask before sending any message") == (mode == .confirm))
+        }
+        ok(ActionApproval(stored:nil) == .confirm)
+        ok(ActionApproval(stored:"invalid") == .confirm)
+        ok(ActionApproval(stored:"full") == .full)
+        for mode in ActionApproval.allCases {
+            for enabled in [false,true] {
+                for prompted in [false,true] {
+                    for mic in [false,true] {
+                        for count in [1,2] {
+                            draft.record(now:10)
+                            if prompted { draft.question(arrival:11) }
+                            let allowed = mic && count == 1 && (mode != .confirm || (enabled && prompted))
+                            ok(mode.authorizeSubmission(draft:&draft, enabled:enabled,micReady:mic,count:count,arrival:13,now:13.1) == allowed)
+                            ok(!mode.authorizeSubmission(draft:&draft, enabled:true,micReady:true,count:1,arrival:13.2,now:13.3))
+                        }
+                    }
+                }
+            }
+            for (arrival,now) in [(9.0,10.2),(11.0,13.2),(12.0,11.0),(100.0,100.1),(.nan,12)] {
+                draft.record(now:10)
+                draft.question(arrival:10.8)
+                ok(!mode.authorizeSubmission(draft:&draft,enabled:true,micReady:true,count:1,arrival:arrival,now:now))
             }
         }
         print("Duo text: \(checks) checks passed (local fixtures only)")

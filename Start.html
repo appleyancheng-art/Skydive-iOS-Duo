@@ -9,12 +9,12 @@
 @media(max-width:760px){main{padding:19px 14px 30px}header{gap:10px}header a{margin-left:0;font-size:14px}header img{width:52px;border-radius:13px}h1{font-size:21px}.steps{gap:1px}.steps button{font-size:14px}.steps button span{display:none}.split{gap:12px}figure{flex:1;min-width:115px}.qrs{width:100%;justify-content:center}figure img{width:100%}.row{gap:10px}pre{padding:13px;font-size:13px}.foot button{padding:8px 13px}.foot span{font-size:13px}code{font-size:13px}}
 </style>
 <main>
-<header><img src="docs/assets/duo.png" alt=""><div><h1>Skydive Duo 安装助手</h1><p>中文公开版 · 构建 82 · iOS 27.0+</p></div><a href="https://github.com/appleyancheng-art/Skydive-iOS-Duo">GitHub 仓库 ↗</a></header>
+<header><img src="docs/assets/duo.png" alt=""><div><h1>Skydive Duo 安装助手</h1><p>中文公开版 · 构建 84 · iOS 27.0+</p></div><a href="https://github.com/appleyancheng-art/Skydive-iOS-Duo">GitHub 仓库 ↗</a></header>
 <noscript>浏览器已关闭 JavaScript。请直接阅读同目录的 README.md 和 docs/install.md。</noscript>
 <nav class="steps" aria-label="部署步骤"></nav>
 <section data-name="准备">
 <h2>先核对手机和安装包</h2>
-<p>在机主自己的电脑上解压完整目录。自签安装无需预装 Xcode。已能打开构建 82 时跳过签名。已有配对却反复「再试一次」时，先看第 4 步。已能控制就直接验收。</p>
+<p>在机主自己的电脑上解压完整目录。自签安装无需预装 Xcode。升级前<a href="docs/install.md#edition">核对原版本</a>。依赖内置 VPN 的手机不要直接覆盖。外部回环版沿用原账号及标识升级，不先卸载。已能打开构建 84 时跳过签名。已有配对却反复「请重试」时，先看第 4 步。已装 84 且能控制就直接验收。</p>
 <ol><li>Mac 在解压目录中打开终端，检查文件并准备签名工具。</li></ol>
 <pre id="cmd">bash tools/setup.sh prepare</pre>
 <div class="row"><button data-copy="cmd">复制命令</button><a href="https://sideloadly.io/">Sideloadly 官网 ↗</a><a href="docs/windows.md">Windows 指引</a></div>
@@ -25,11 +25,11 @@
 <section data-name="签名" hidden>
 <h2>给这台 iPhone 自签</h2>
 <p>机主同意载入未签名包后，在同一个目录中执行。</p><pre id="open">bash tools/setup.sh open-ipa</pre>
-<div class="row"><button data-copy="open">复制命令</button><a href="payload/Skydive-Duo-b82-OriginalIcon-unsigned.ipa" download>定位 IPA</a></div>
-<ol><li>用数据线连接已解锁的 iPhone。由机主确认信任这台电脑。核对 Sideloadly 的设备栏和 IPA 栏。没载入时，把 <code>payload/Skydive-Duo-b82-OriginalIcon-unsigned.ipa</code> 拖到 IPA 图标上。</li>
+<div class="row"><button data-copy="open">复制命令</button><a href="payload/Skydive-Duo-b84-OriginalIcon-unsigned.ipa" download>定位 IPA</a></div>
+<ol><li>用数据线连接已解锁的 iPhone。由机主确认信任这台电脑。核对 Sideloadly 的设备栏和 IPA 栏。没载入时，把 <code>payload/Skydive-Duo-b84-OriginalIcon-unsigned.ipa</code> 拖到 IPA 图标上。</li>
 <li>机主亲自输入 Apple 账号及验证信息。使用 Apple ID 签名，升级沿用原设置。确认设备和覆盖范围后点 <b>Start</b>，等到 <b>Done</b>。要求撤销证书时先取消。</li>
 <li>按需在「设置 → 通用 → VPN 与设备管理」信任自己的开发者。进入「设置 → 隐私与安全性 → 开发者模式」，开关如需重启，先保存工作，重启后由机主确认。</li>
-<li>打开 Skydive，在设置中确认显示构建 82。暂时不要开始语音会话。</li></ol>
+<li>打开 Skydive，在设置中确认显示构建 84。暂时不要开始语音会话。</li></ol>
 <aside>个人免费签名通常 7 天到期。保留 IPA，用相同账号和应用标识提前续签。切换账号或删除应用可能丢失本地数据。</aside>
 </section>
 <section data-name="回环" hidden>
@@ -42,7 +42,7 @@
 <div class="row"><button data-copy="yaml">复制三行覆写</button><a href="config/Skydive-Loopback.yaml" download>下载 YAML</a></div></div>
 <div class="qrs">
 <figure><a href="https://apps.apple.com/us/app/clash-mi/id6744321968"><img src="docs/assets/clash-mi.png" alt="前往美区 App Store 下载安装 Clash Mi">打开 App Store</a><figcaption>① 安装 Clash Mi</figcaption></figure>
-<figure><a href="https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.82/config/Skydive-Loopback.yaml"><img src="docs/assets/loopback.png" alt="在手机浏览器打开公开覆写">打开覆写原文</a><figcaption>② 手机复制三行</figcaption></figure>
+<figure><a href="https://raw.githubusercontent.com/appleyancheng-art/Skydive-iOS-Duo/v0.30.0-duo.84/config/Skydive-Loopback.yaml"><img src="docs/assets/loopback.png" alt="在手机浏览器打开公开覆写">打开覆写原文</a><figcaption>② 手机复制三行</figcaption></figure>
 </div></div>
 <ol><li>在 Clash Mi 中确认有可用的主配置。「核心设置 → 覆写 → ＋」新建 YAML，命名为 <b>Skydive-Loopback</b>，粘贴并点右上角 ✓。</li>
 <li>返回列表，点名称使它选中。进入当前配置的「编辑配置」，如果里面还有「覆写」，确认也启用了该文件或继承已启用的全局覆写。</li>
@@ -53,8 +53,8 @@
 <h2>在这台手机上完成配对</h2>
 <ol><li>退出 Mac 的「iPhone 镜像」。机主同意本机截图和模拟触控后，真机保持解锁，打开 Skydive 的「设置 → 手机控制 → 继续」。允许本地网络。已有有效配对就直接重新连接。</li>
 <li>需要新配对时，点「开始配对」，等六位数字出现。由机主记住本次数字，打开 iPhone「设置 → 隐私与安全性 → 开发者模式 → 与 Skydive 配对」，亲自输入。</li>
-<li>返回 Skydive。如果出现多台设备，只选手里的 iPhone。「屏幕已连接」和「触摸控制就绪」都出现后点「完成」。</li>
-<li>如提示准备控制服务，或「正在检查你的 iPhone」后反复「再试一次」，按下面的步骤检查。请勿共享配对码或配对文件。</li></ol>
+<li>返回 Skydive。如果出现多台设备，只选手里的 iPhone。「屏幕已连接」和「触控已就绪」都出现后点「完成」。</li>
+<li>如提示准备控制服务，或「正在检查 iPhone」后反复「请重试」，按下面的步骤检查。请勿共享配对码或配对文件。</li></ol>
 <details id="retry"><summary><b>反复重试，界面没提 Xcode 也要查</b></summary>
 <p>确认活动 VPN、回环覆写、Wi-Fi、本地网络和开发者模式。退出镜像，在解锁的真机上全屏重试一次。仍失败再查 Mac，保留原签名、配对与订阅。</p>
 <p>在包目录先运行文件校验。第二行仅用于排查开发者支持，有完整 Xcode 和 Python 3.9+ 再执行。没有 Python 时可在 Xcode 的设备窗口复核。</p>
@@ -62,7 +62,7 @@
 python3 tools/check-skydive-device.py --host-only</pre>
 <p>预检通过并经机主同意只读查询后，只用数据线直连目标 iPhone 并解锁，由机主处理信任。然后检查设备连接、开发者模式与映像服务。</p>
 <pre>python3 tools/check-skydive-device.py</pre>
-<p>遇到「待确认」先在 Xcode 设备窗口核实。仅由机主处理许可、管理员验证和信任。设备就绪后保持连线，在真机点一次「重试」。构建 82 可等约 25–30 秒，提前出结果就停。详见 <a href="docs/troubleshooting.md#xcode">本地排查手册</a>。</p>
+<p>遇到「待确认」先在 Xcode 设备窗口核实。仅由机主处理许可、管理员验证和信任。设备就绪后保持连线，在真机点一次「重试」。构建 84 可等约 25–30 秒，提前出结果就停。详见 <a href="docs/troubleshooting.md#xcode">本地排查手册</a>。</p>
 </details>
 <aside>脚本通过后仍需看到屏幕和触控同时就绪。然后单独验收本机功能。默认不开语音共享或消息发送。</aside>
 </section>
@@ -74,8 +74,8 @@ python3 tools/check-skydive-device.py --host-only</pre>
 <label><input type="checkbox">「测试本机点按 → 开始本机测试」目标自动收到点按，手不要碰目标。</label>
 <label><input type="checkbox">「测试分区滚动 → 测试左栏」只有左栏移动。</label>
 <label><input type="checkbox">「测试右栏」只有右栏移动。双屏设备换屏后另测一轮。</label>
-<label><input type="checkbox">「测试文字输入与发送 → 测试普通搜索输入」完整显示 skydive82。</label>
-<label><input type="checkbox" data-optional>可选 · 本人同意覆盖剪贴板后，启用中文输入，测试页完整收到「你好，Duo 82 👍」和回车。无需开启消息发送。</label>
+<label><input type="checkbox">「测试文字输入与发送 → 测试普通搜索输入」完整显示 skydive84。</label>
+<label><input type="checkbox" data-optional>可选 · 本人同意覆盖剪贴板后，启用中文输入，测试页完整收到「你好，Duo 84 👍」和回车。不需要开启消息发送。</label>
 <label><input type="checkbox">复测麦克风仍有声音，测试结束后保持会话关闭。</label>
 </div>
 <div id="summary" aria-live="polite"></div>
@@ -84,11 +84,12 @@ python3 tools/check-skydive-device.py --host-only</pre>
 </section>
 <div class="foot"><button id="prev">上一步</button><span id="progress" aria-live="polite"></span><button class="cta" id="next">下一步</button></div>
 <details><summary>遇到问题时，先看这里</summary>
-<p><b>外部回环未通</b>　确认两个覆写入口、实际运行的 VPN 和重连状态。检查当前配置是否排除了覆盖 10.7.0.1 的网段。不要盲目删除局域网排除规则。</p>
+<p><b>回环未通</b>　确认两个覆写入口、实际运行的 VPN 和重连状态。检查当前配置是否排除了覆盖 10.7.0.1 的网段。不要盲目删除局域网排除规则。</p>
 <p><b>检查手机后反复重试</b>　打开第 4 步「配对」，展开重试指引。先查本机权限和设备支持，无需先重签。</p>
 <p><b>TLS 报错</b>　签名时查电脑到 Apple 的网络。开始会话后先停止共享，再用手机对比普通 HTTPS 网页和 ChatGPT 网页。保留证书校验。</p>
 <p><b>配对后黑屏或无声</b>　结束会话，退出镜像并固定亮屏方向。先复测本地麦克风和屏幕，再单独排查点按。系统语音备忘录也无声时，保存工作后由机主决定是否重启。</p>
-<p><b>输入只出现 V</b>　确认已安装 82，先单独测普通搜索输入。异常时停止，不自动补发。中文测试会改写剪贴板，内容可能同步到其他设备。仅在机主同意后另测。</p>
+<p><b>微信停在草稿</b>　核对 84 和当前会话的批准方式。默认只写草稿，本机测试仅验证文字与回车。请勿为验收开启完全访问或向联系人发消息。<a href="docs/troubleshooting.md#sending">发送排查</a></p>
+<p><b>输入只出现 V</b>　确认已安装 84，先单独测普通搜索输入。异常时停止，不自动补发。中文测试会改写剪贴板，内容可能同步到其他设备。仅在机主同意后另测。</p>
 <p><b>需要还原</b>　停止会话，经机主同意还原本次改动。保留原应用和证书。<a href="docs/troubleshooting.md">本地排查指南</a></p>
 </details>
 <footer>非官方客户端 · Duo 适配 by @做智能的姚老师 · 页面不保存账号、画面或勾选记录。刷新会清空进度。<span id="toast" role="status"></span></footer>
@@ -102,5 +103,5 @@ async function copy(btn,s){const old=btn.textContent;try{await navigator.clipboa
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b,document.getElementById(b.dataset.copy).textContent))
 function mark(){const base=checks.filter(c=>!c.hasAttribute('data-optional'));const n=base.filter(c=>c.checked).length;$('#summary').textContent='本机已确认 '+n+' / '+base.length+' 项　·　中文与回车'+($('[data-optional]').checked?'已确认':'未测试')+'（可选）'}
 checks.forEach(c=>c.onchange=mark);mark();$('#clear').onclick=()=>{checks.forEach(c=>c.checked=false);mark()};
-$('#report').onclick=()=>copy($('#report'),['Skydive Duo 82 · 本机手动验收',...checks.map(c=>(c.checked?'[通过] ':c.hasAttribute('data-optional')?'[未测] ':'[待核验] ')+c.parentElement.textContent),'语音与系统后台未在本表验收。'].join('\n'));
+$('#report').onclick=()=>copy($('#report'),['Skydive Duo 84 · 本机手动验收',...checks.map(c=>(c.checked?'[通过] ':c.hasAttribute('data-optional')?'[未测] ':'[待核验] ')+c.parentElement.textContent),'语音、微信实际发送与系统后台未在本表验收。'].join('\n'));
 </script></html>

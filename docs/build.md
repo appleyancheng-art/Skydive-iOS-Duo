@@ -6,62 +6,27 @@
 
 基于 [wznyun/skydive-ios v0.30.0-zh.1](https://github.com/wznyun/skydive-ios/releases/tag/v0.30.0-zh.1) 的外部回环分支，在 [原始项目](https://github.com/JuanQuenga/skydive-ios) 的基础上增加 Duo 和手势处理。[Duo 技术改动](../App/DUO-FIX.md)、[历史修改文件](../App/DUO-CHANGES.txt)、[第三方许可](../App/THIRD_PARTY_NOTICES.md) 保留在源码目录。原英文文档中的内置隧道和旧版号不适用于此次安装。
 
-构建 82 采用原花形图标。对应的 IPA 与 82 原图标试用包逐字节一致，源码目录直接取自同批源码包。`App/DUO-TEXT.md` 的验证记录写于 GitHub 发布前。各适配文件及测试范围请参阅[输入修正](../App/DUO-TEXT.md)，图形来源与代码许可见[第三方声明](../App/THIRD_PARTY_NOTICES.md)。
+84 使用原花形图标，整合 [Voice Pilot](https://github.com/MaoSource/skydive-voice-pilot/tree/a42378a9379a3f0d433634bbea074e295a27453d) 的部分实现。App 目录与发行源码归档内容相同。源码归档本身不含部署入口，安装请选择完整 Kit。版本说明见 [DUO-84.md](../App/DUO-84.md)。
 
 ## 开发者重建
 
-参考环境为 macOS、Xcode 27.3、XcodeGen 2.49.1、Rust 1.95.0、Git、Python 3、ripgrep、rsync、rustup 和 Metal。使用干净的短路径目录，不含空格。先审阅 `App/Scripts/build-macos.sh`，首次构建会下载 Git、Swift Package、Rust 和 WebRTC 依赖，检查固定版本并应用补丁。不会使用 Apple 账号签名。若依赖校验失败，请检查本地修改与网络，保留失败证据，不要跳过校验。
+在 Mac 上进入 App 目录，按[本版源码说明](../App/README.md)准备固定依赖、生成工程和打包。默认使用 project.yml 和外部回环。另一个 project-tunnel.yml 用于有 Network Extensions 权限的团队，产生单独的 IPA，不能放入默认部署包。保留原图标资源，勿运行历史重绘脚本。重建产物可能因工具链、时间与 UUID 不同而与已发布 IPA 的哈希不同。
 
-```bash
-cd App
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-export RUSTUP_TOOLCHAIN=1.95.0
-export RUSTFLAGS="--remap-path-prefix=$HOME=/host --remap-path-prefix=$PWD=/src/app"
-bash Scripts/build-macos.sh
-```
+## 维护部署流程
 
-这会生成个人开发用的 `.build/cell-use-demo-unsigned.ipa`。公开重打包可对同一工程执行下面的构建。不将本人的 `Config/Local.xcconfig`、签名材料、DerivedData、诊断文件或开发者会话放进仓库。
+仓库入口见 [AGENTS.md](../AGENTS.md) 和 [部署 Skill](../skills/skydive-duo/SKILL.md)。只改部署流程无需重编 App。以下命令在仓库根目录运行，设备测试使用模拟数据。Mac 验包无需 Python 或完整 Xcode，设备排障的额外要求见[排查表](troubleshooting.md#xcode)。
 
-```bash
-xcodebuild -project CellUseDemo.xcodeproj -scheme CellUseDemo \
-  -disableAutomaticPackageResolution -configuration Debug \
-  -destination 'generic/platform=iOS' -derivedDataPath .build/DerivedData \
-  CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
-  GCC_GENERATE_DEBUGGING_SYMBOLS=NO SWIFT_SERIALIZE_DEBUGGING_OPTIONS=NO \
-  "OTHER_SWIFT_FLAGS=\$(inherited) -file-prefix-map $HOME=/src -debug-prefix-map $HOME=/src" \
-  "OTHER_CFLAGS=\$(inherited) -ffile-prefix-map=$HOME=/src" build
-python3 Scripts/package-public.py
-```
-
-公开打包脚本在临时副本中清理调试符号和绝对路径，检查动态库引用、应用/扩展版本、权限描述文件、许可和必要资源，输出 `.build/Skydive-Duo-b82-OriginalIcon-unsigned.ipa`。二进制构建时间、UUID、工具链和打包顺序均可能变化，不承诺逐字节可复现。请勿以新编译哈希覆盖旧版下载校验。
-
-## 维护与回归
-
-**只改部署流程时，无需构建应用。** 入口为 [AGENTS.md](../AGENTS.md)。在仓库根目录运行以下检查。第一条用虚构数据模拟 Xcode，支持 Python 3.9+，不访问真机或网络。第二条在 Mac 上校验包内文件、构建号和最低系统版本。Windows 文件校验见[准备路径](windows.md)。维护包时将 [只读脚本](../tools/check-skydive-device.py)、[回归测试](../tests/test_device.py)和改动的文档一起纳入 `SHA256SUMS`，保持应用、回环和图标的固定摘要。
-
-```bash
+~~~bash
 python3 -B tests/test_device.py
+python3 -B tests/test_deployment.py
 bash tools/setup.sh check
-```
+~~~
 
-可选实机环境预检和经机主授权的设备查询见[开发者支持排查](troubleshooting.md#xcode)。离线通过不替代手机验收。
+更新发行版时同步入口、脚本、样例、构建及应用摘要。用 Swift 运行 tools/qr.swift 更新并反读两个公开二维码，重新写入 tools/setup.sh 的图片摘要。同步 AGENTS.md 和 Skill 下载脚本中的 setup.sh 摘要以及 Windows 文档中的 check.ps1 摘要，最后生成根目录 SHA256SUMS。在干净目录测试下载及失败分支。完整 ZIP 打包后再生成单独的 RELEASE-SHA256.txt。不要把运行时缓存、第三方安装程序、个人配置或签名资料加入仓库或附件。
 
-### 应用组件
+## 84 验证范围
 
-在 `App/` 下执行组件检查。需要兼容的 macOS 和 Metal。
-
-```bash
-set -e
-for suite in duo-text glass gestures audio diagnostics live login renderer reconnect glide; do
-  bash "Scripts/test-$suite.sh"
-done
-cargo test --manifest-path .build/glide-pairing/Rust/Cargo.toml --locked -p device-hub-ffi --lib
-```
-
-请保留 82 的原始图形资源。历史脚本 `App/Scripts/draw-duo.swift` 用于 80 的折翼图标，会覆盖资源，重建 82 时不要运行。要重建二维码，在根目录确认固定标签，再执行 `swift tools/qr.swift`。二维码生成后由 Vision 反读。更换版本时同步更新校验清单、工具中的固定校验值、下载地址和扫码目标，不要混用版本。
-
-## 本次验证边界
-
-- 在 Mac 核对了 arm64 IPA、应用与实时活动扩展的版本、最低系统、未签名状态、许可及图标。将 81 与 82 的输入逻辑交给相同数据测试，确认开启中文输入时短英文查询从粘贴恢复为直接键入。
-- 新测试覆盖键盘驱动实际编码的 39 字节报文和出错清理。相同的顺序检查在 81 失败、82 通过。共通过 70 项 Rust、261 项文字检查、27 项核心测试以及 64 项 Swift 运行时测试。另有 1 项需要已建立的真机隧道，已跳过。
-- 回归包含 1,800 组滚动轨迹、音频、重连、模拟登录、渲染、诊断和 Metal 图形。未在 Windows 上实测。未在真机上完成 82 的跨应用搜索、语音控制或消息发送。请按[安装手册](install.md#test)先在当前屏幕自检。
+- Mac 上核实 arm64 主应用和实时活动扩展均为 84，最低 iOS 27.0。原图标、首页和活动资源与 83 相同。
+- App 下运行 bash Scripts/test-duo84.sh，覆盖 97 项 Swift 测试、73 项 Rust 核心测试和 17 组专项脚本。真机隧道测试按条件跳过 1 项。
+- 24 组模拟草稿场景覆盖三档批准、四种视口和两种剪贴板结果。另测回执缺失、旧画面、重复命令、378 项文字与批准检查及 1,800 组滚动轨迹。模拟通过不代表微信实际发送或模型识图已验证。
+- 未在 Windows 真机环境运行，未在真实 iPhone 上完成 84 全流程验收。

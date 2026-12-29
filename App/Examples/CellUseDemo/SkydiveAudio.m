@@ -1,5 +1,6 @@
 #import "SkydiveAudio.h"
 #import "Waveform.h"
+#import "VoiceMix.h"
 #import <AVFoundation/AVFoundation.h>
 #import <stdatomic.h>
 
@@ -18,6 +19,7 @@ enum { Rate = 48000, Capacity = 8192 };
     Waveform _wave;
     _Atomic(uint64_t) _snapshot;
     int16_t _pcm[Capacity];
+    VoiceMix _voice;
 }
 
 static OSStatus capture(void *context, AudioUnitRenderActionFlags *flags,
@@ -44,6 +46,8 @@ static OSStatus capture(void *context, AudioUnitRenderActionFlags *flags,
     if (zero) atomic_fetch_add(&d->_zeroFrames,count);
     else atomic_store(&d->_zeroFrames,0);
     if (atomic_load(&d->_sharing) && atomic_load(&d->_recording)) {
+        // After the meters, which must only show the real microphone.
+        voiceAdd(&d->_voice,d->_pcm,count);
         rc = d->_deliver(flags,time,1,count,&input,NULL,nil);
         if (rc == noErr) atomic_fetch_add(&d->_sent,count);
         else atomic_store(&d->_status,rc);
@@ -128,6 +132,14 @@ static OSStatus playback(void *context, AudioUnitRenderActionFlags *flags,
     _wave = (Waveform){0};
     atomic_store(&_snapshot,0);
     memset(_pcm,0,sizeof(_pcm));
+    // The callback has stopped. Never finish an old phrase after a pause.
+    atomic_store(&_voice.length,0);
+}
+- (BOOL)addPhrase:(NSData *)pcm {
+    @synchronized (self) {
+        if (!_unit || !atomic_load(&_sharing) || !atomic_load(&_recording)) return NO;
+        return voiceStart(&_voice,pcm.bytes,pcm.length/sizeof(int16_t));
+    }
 }
 - (void)dealloc { [self stopCapture]; }
 - (uint64_t)waveformSnapshot { return atomic_load_explicit(&_snapshot,memory_order_relaxed); }

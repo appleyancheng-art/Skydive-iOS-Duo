@@ -1,0 +1,359 @@
+--- a/Rust/DeviceHubFFI/src/protocol.rs
++++ b/Rust/DeviceHubFFI/src/protocol.rs
+@@ -484,15 +484,18 @@
+         DhSessionState::Connected,
+     )?;
+     let mut screenshot_client = open_screenshot_service(readiness, provider, handshake).await?;
+-    read_probe_frame(&mut screenshot_client, emitter, None, None).await
++    let mut panel = active_panel::Selector::new();
++    panel.refresh(provider, handshake, true).await?;
++    let (data, size) = read_probe_frame(&mut screenshot_client, panel.uid(), ImageFormat::Png).await?;
++    emitter.screenshot(data, size)?;
++    Ok(size)
+ }
+ 
+ async fn read_probe_frame(
+     screenshot_client: &mut ScreenCaptureServiceClient<Box<dyn idevice::ReadWrite>>,
+-    emitter: &EventEmitter,
+-    display: Option<&str>,
+-    turn: Option<&mut ScreenTurn>,
+-) -> Result<crate::png::PngDimensions, PublicFailure> {
++    display_uid: Option<&str>,
++    format: ImageFormat,
++) -> Result<(Vec<u8>, crate::png::PngDimensions), PublicFailure> {
+     let screenshot = stage(
+         SCREENSHOT_TIMEOUT,
+         PublicFailure::new(
+@@ -501,9 +504,12 @@
+             true,
+             "The target did not return a screenshot.",
+         ),
+-        screenshot_client.take_screenshot(display, ImageFormat::Png),
++        screenshot_client.take_screenshot(display_uid, format),
+     )
+     .await?;
++    if format==ImageFormat::Jpeg && let Some(size)=duo_live::jpeg(&screenshot) {
++        return Ok((screenshot,size));
++    }
+     let dimensions = validate_png(&screenshot).map_err(|_| {
+         PublicFailure::new(
+             "invalid_screenshot_png",
+@@ -512,9 +518,7 @@
+             "The target returned an invalid PNG screenshot.",
+         )
+     })?;
+-    if let Some(turn) = turn { turn.note(dimensions).await; }
+-    emitter.screenshot(screenshot, dimensions)?;
+-    Ok(dimensions)
++    Ok((screenshot, dimensions))
+ }
+ 
+ // Phone Probe: PNG capture and authenticated input share one owned session.
+@@ -537,12 +541,23 @@
+         IndigoHidClient::connect_rsd(adapter, handshake)).await?;
+     let mut orientation = stage(INPUT_TIMEOUT, orientation_service_connection_failed(),
+         OrientationServiceClient::connect_rsd(adapter, handshake)).await?;
+-    let initial_orientation = stage(INPUT_TIMEOUT, orientation_state_failed(),
+-        orientation.current_orientation()).await?;
++    let mut panel = active_panel::Selector::new();
+     let keyboard_service_id = stage(INPUT_TIMEOUT, input_service_connection_failed(),
+         universal_hid.create_keyboard_service(&KeyboardServiceConfiguration::default())).await?;
+     tokio::time::sleep(Duration::from_millis(300)).await;
+-    controls.enable_input();
++    // Bind once in the foreground. A missing digitizer denies only touch
++    // submissions, never the screen, Home button, keyboard or launch lane.
++    panel.refresh(adapter, handshake, true).await?;
++    let bound = panel.panel.clone();
++    let touch_ready = if let Some(t) = bound.as_ref().filter(|p| p.dual) {
++        tokio::select! {
++            biased;
++            _ = cancellation.changed() => return Ok(()),
++            result = duo_live::select_touchscreen(t, &mut universal_hid) => result.is_ok(),
++        }
++    } else { true };
++    controls.enable_input(touch_ready);
++    let phone_surface = universal_hid.duo_surface();
+     emitter.input_ready()?;
+     let mut cleanup = InputCleanupState::default();
+     let mut screen = open_screenshot_service(readiness, adapter, handshake).await?;
+@@ -555,8 +570,9 @@
+     let mut car = carplay::Screen::default();
+     let mut turn = ScreenTurn::new(adapter.clone(), handshake.clone());
+     let seen_screen = std::cell::Cell::new(false);
++    let still_due = std::cell::Cell::new(None::<std::time::Instant>);
+     let shape = std::cell::Cell::new(None::<DhDisplayGeometry>);
+-    let mut finger = landscape::Finger::default();
++    let mut format = ImageFormat::Jpeg;
+     let mut fingers = multi_touch::Player::new();
+     let result = 'probe: loop {
+         let on_car = carplay::selected();
+@@ -584,48 +600,76 @@
+                 tokio::time::sleep(Duration::from_millis(500)).await;
+                 return Ok(());
+             }
++            if !on_car {
++                panel.refresh(adapter, handshake, false).await?;
++                verify_panel(bound.as_ref(), panel.panel.as_ref())?;
++            }
++            // Continue checking the lit panel even if a recording supplies frames.
+             if let Some(last) = shape.get().filter(|_| !on_car && screen_recording::active()) {
+-                let now = turn.now().await;
+-                // Report the new shape first. The app uses frames only once the turn is set.
+-                if let Some(next) = screen_recording::reshaped(last, now) {
+-                    emitter.display_geometry(next)?;
+-                    shape.set(Some(next));
++                let mut now = turn.now().await;
++                if panel.panel.as_ref().is_some_and(|p| p.dual) {
++                    // A Duo in rot0 may have a physically wide inner panel. Periodic
++                    // stills arbitrate its aspect and update geometry on rotation.
++                    if !still_due.get().is_some_and(|t| std::time::Instant::now() < t) {
++                        now = landscape::Turn::Unknown;
++                    } else {
++                        now = landscape::current();
++                    }
+                 }
+-                landscape::set(now);
+-                tokio::time::sleep(screen_recording::PAUSE).await;
+-                return Ok(());
++                if now != landscape::Turn::Unknown {
++                    if let Some(next) = screen_recording::reshaped(last,now).or_else(||
++                        (now != landscape::current()).then_some(last)) {
++                        let next = orient83(next, now);
++                        emitter.display_geometry(next)?;
++                        shape.set(Some(next));
++                    }
++                    landscape::set(now);
++                    tokio::time::sleep(screen_recording::PAUSE).await;
++                    return Ok(());
++                }
+             }
+-            // Reuse the service between frames. Reconnect if iOS closes it.
+-            let dimensions = match read_probe_frame(&mut screen, emitter, display, (!on_car).then_some(&mut turn)).await {
++            let uid = if on_car { display } else { panel.uid() };
++            let (data, dimensions) = match read_probe_frame(&mut screen, uid, if on_car {ImageFormat::Png} else {format}).await {
+                 Ok(frame) => frame,
+                 Err(_) if on_car => {
+-                    // CarPlay can disconnect and return. Keep the paired session,
+-                    // publish nothing, and never substitute the phone's screen.
+                     car_state.missing();
+                     screen = open_screenshot_service(readiness, adapter, handshake).await?;
+                     tokio::time::sleep(Duration::from_millis(500)).await;
+                     return Ok(());
+                 }
+                 Err(failure) => {
+-                    let recovered = capture_recovery::retry(capture_recovery::limit(seen_screen.get()), failure, || carplay::selected() || screen_recording::active(), async || {
++                    format = ImageFormat::Png;
++                    let recovered = capture_recovery::retry(capture_recovery::limit(seen_screen.get()), failure, carplay::selected, async || {
++                        panel.refresh(adapter, handshake, true).await?;
++                        verify_panel(bound.as_ref(), panel.panel.as_ref())?;
+                         screen = open_screenshot_service(readiness, adapter, handshake).await?;
+-                        read_probe_frame(&mut screen, emitter, None, Some(&mut turn)).await
++                        read_probe_frame(&mut screen, panel.uid(), ImageFormat::Png).await
+                     }).await?;
+-                    let Some(dimensions) = recovered else { return Ok(()) };
+-                    dimensions
++                    let Some(frame) = recovered else { return Ok(()) };
++                    frame
+                 }
+             };
+-            let mut geometry = DhDisplayGeometry {
+-                pixel_width: dimensions.width, pixel_height: dimensions.height,
+-                orientation: DhOrientation::Unknown as u32,
+-                non_flat_orientation: DhOrientation::Unknown as u32,
+-                orientation_locked: 0, reserved: [0; 7],
++            if on_car != carplay::selected() { return Ok(()); }
++            let mut geometry = panel.geometry(dimensions);
++            let direction = if on_car || dimensions.width <= dimensions.height {
++                landscape::Turn::Upright
++            } else if panel.panel.as_ref().is_some_and(|p| p.dual) {
++                if panel.panel.as_ref().is_some_and(|p| p.left) {
++                    landscape::Turn::ThreeQuarters
++                } else { landscape::Turn::Quarter }
++            } else {
++                turn.note(dimensions).await;
++                landscape::current()
+             };
+-            // This portrait-only experiment rejects rotated frames in the app.
+-            update_geometry_orientation(&mut geometry, &initial_orientation)?;
+-            geometry.orientation = DhOrientation::Portrait as u32;
+-            geometry.non_flat_orientation = DhOrientation::Portrait as u32;
++            landscape::set(direction);
++            if direction == landscape::Turn::Unknown {
++                tokio::time::sleep(Duration::from_millis(100)).await;
++                return Ok(());
++            }
++            geometry = orient83(geometry, direction);
+             emitter.display_geometry(geometry)?;
++            emitter.screenshot(data, dimensions)?;
++            still_due.set(Some(std::time::Instant::now()+Duration::from_millis(750)));
+             seen_screen.set(true);
+             if !on_car { shape.set(Some(geometry)); }
+             if on_car { car_state.captured(); }
+@@ -635,7 +679,7 @@
+         };
+         tokio::pin!(capture);
+         loop {
+-            let idle = !cleanup.touch_active && !carplay::selected();
++            let idle = touch_ready && !cleanup.touch_active && !carplay::selected();
+             tokio::select! {
+                 biased;
+                 _ = cancellation.changed() => break 'probe Ok(()),
+@@ -674,21 +718,14 @@
+                             TouchIntent::Up { .. } | TouchIntent::Cancel => carplay::Contact::End,
+                         };
+                         match car_state.route(contact) {
+-                            carplay::Route::Phone => universal_hid.set_touch_service(None),
++                            carplay::Route::Phone => universal_hid.set_touch_service(Some(phone_surface)),
+                             carplay::Route::Car(id) => universal_hid.set_touch_service(Some(id)),
+                             carplay::Route::Current => {}
+                             carplay::Route::Drop => continue,
+                         }
+                     }
+-                    let command = match command {
+-                        ControlCommand::Touch(intent) => {
+-                            match upright_touch(intent, &mut finger, carplay::selected()) {
+-                                Some(intent) => ControlCommand::Touch(intent),
+-                                None => continue,
+-                            }
+-                        }
+-                        other => other,
+-                    };
++                    // Single-finger coordinates already passed through the Duo
++                    // Swift mapper. Only raw multi-contact reports rotate in Rust.
+                     if let Err(failure) = handle_control_command(command, None, 0,
+                         &mut universal_hid, keyboard, &mut indigo_hid,
+                         &mut orientation, &mut cleanup).await {
+@@ -696,6 +733,7 @@
+                     }
+                 }
+                 contacts = fingers.next(idle) => {
++                    universal_hid.set_touch_service(Some(phone_surface));
+                     if let Err(error) = universal_hid.send_contacts(&contacts).await {
+                         break 'probe Err(classify_hid_error(error, "touch_input"));
+                     }
+@@ -873,7 +911,7 @@
+     )
+     .await?;
+     tokio::time::sleep(Duration::from_millis(300)).await;
+-    controls.enable_input();
++    controls.enable_input(true);
+     emitter.input_ready()?;
+     emitter.phase(DhConnectionPhase::Streaming, DhSessionState::Connected)?;
+ 
+@@ -4026,3 +4064,24 @@
+ include!("capture_recovery.rs");
+ 
+ include!("screen_recording.rs");
++
++
++include!("active_panel.rs");
++include!("duo_live.rs");
++
++fn verify_panel(a: Option<&active_panel::Panel>, b: Option<&active_panel::Panel>) -> Result<(), PublicFailure> {
++    if duo_live::same_binding(a,b) { return Ok(()) }
++    Err(PublicFailure::new("screenshot_capture_failed", "screenshot", true, "The active display changed during capture."))
++}
++
++fn orient83(mut g: DhDisplayGeometry, turn: landscape::Turn) -> DhDisplayGeometry {
++    let d = match turn {
++        landscape::Turn::Upright => DhOrientation::Portrait,
++        landscape::Turn::Quarter => DhOrientation::LandscapeRight,
++        landscape::Turn::ThreeQuarters => DhOrientation::LandscapeLeft,
++        landscape::Turn::Unknown => DhOrientation::Unknown,
++    };
++    g.orientation = d as u32;
++    g.non_flat_orientation = g.orientation;
++    g
++}
+--- a/Rust/DeviceHubFFI/src/session.rs
++++ b/Rust/DeviceHubFFI/src/session.rs
+@@ -192,12 +192,20 @@
+ pub(crate) struct ControlGate {
+     receiver: mpsc::Receiver<ControlCommand>,
+     input_ready: Arc<AtomicBool>,
++    touch_ready: Arc<AtomicBool>,
+     video_control_ready: Arc<AtomicBool>,
+     video_negotiation_pending: Arc<AtomicBool>,
+ }
+ 
++fn require_touch_surface(ready: &AtomicBool) -> Result<(), PublicFailure> {
++    if ready.load(Ordering::Acquire) { return Ok(()); }
++    Err(PublicFailure::new("invalid_state", "touch_input", true,
++        "No verified digitizer is available for this display."))
++}
++
+ impl ControlGate {
+-    pub(crate) fn enable_input(&self) {
++    pub(crate) fn enable_input(&self, touch_ready: bool) {
++        self.touch_ready.store(touch_ready, Ordering::Release);
+         self.input_ready.store(true, Ordering::Release);
+     }
+ 
+@@ -612,6 +620,7 @@
+     emitter: EventEmitter,
+     generation: DhGeneration,
+     input_ready: Arc<AtomicBool>,
++    touch_ready: Arc<AtomicBool>,
+     lifecycle: Arc<AtomicU8>,
+     media: MediaEmitter,
+     pending_request_id: Arc<AtomicU64>,
+@@ -675,11 +684,13 @@
+         let (acknowledgements, acknowledgement_receiver) = mpsc::channel(ACK_QUEUE_CAPACITY);
+         let (controls, control_receiver) = mpsc::channel(CONTROL_QUEUE_CAPACITY);
+         let input_ready = Arc::new(AtomicBool::new(false));
++        let touch_ready = Arc::new(AtomicBool::new(false));
+         let video_control_ready = Arc::new(AtomicBool::new(false));
+         let video_negotiation_pending = Arc::new(AtomicBool::new(false));
+         let control_gate = ControlGate {
+             receiver: control_receiver,
+             input_ready: Arc::clone(&input_ready),
++            touch_ready: Arc::clone(&touch_ready),
+             video_control_ready: Arc::clone(&video_control_ready),
+             video_negotiation_pending: Arc::clone(&video_negotiation_pending),
+         };
+@@ -748,6 +759,7 @@
+             emitter,
+             generation,
+             input_ready,
++            touch_ready,
+             lifecycle,
+             media,
+             pending_request_id,
+@@ -983,6 +995,9 @@
+         intent: TouchIntent,
+     ) -> Result<(), PublicFailure> {
+         self.require_input_ready(generation)?;
++        // Reject before enqueueing so the caller gets a failure receipt,
++        // with no queued tap to replay later and no teardown of other lanes.
++        require_touch_surface(&self.touch_ready)?;
+         self.enqueue_control(ControlCommand::Touch(intent), "touch_input")
+     }
+ 
+@@ -1602,6 +1617,27 @@
+     }
+ 
+     #[test]
++    fn absent_touchscreen_rejects_touch_without_closing_home_or_input() {
++        let (tx,rx) = mpsc::channel(4);
++        let flag = || Arc::new(AtomicBool::new(false));
++        let mut gate = ControlGate {
++            receiver: rx, input_ready: flag(), touch_ready: flag(),
++            video_control_ready: flag(), video_negotiation_pending: flag()
++        };
++        gate.enable_input(false);
++        assert!(gate.input_ready.load(Ordering::Acquire));
++        assert!(require_touch_surface(&gate.touch_ready).is_err());
++        assert!(tx.try_send(ControlCommand::HardwareButton(HardwareButtonIntent {
++            button: crate::abi::DhHardwareButton::Home, phase: crate::abi::DhButtonPhase::Tap
++        })).is_ok());
++        assert!(matches!(gate.receiver.try_recv(),Ok(ControlCommand::HardwareButton(_))));
++        assert!(require_touch_surface(&gate.touch_ready).is_err());
++        assert!(gate.input_ready.load(Ordering::Acquire));
++        gate.enable_input(true);
++        assert!(require_touch_surface(&gate.touch_ready).is_ok());
++    }
++
++    #[test]
+     fn persistence_gate_never_completes_before_matching_acknowledgement() {
+         let (gate, acknowledgements, events, pending) = gate_fixture();
+         let runtime = tokio::runtime::Builder::new_current_thread()

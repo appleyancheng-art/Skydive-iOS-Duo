@@ -16,21 +16,24 @@ import Foundation
         for activity in Activity<SkydiveAttributes>.activities {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
+        for activity in Activity<PairingAttributes>.activities {
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
     }
 
     static func alertTitle(for kind: SessionNote.Kind, hidden: Bool) -> String {
-        if hidden { return "Skydive 已回复" }
+        if hidden { return String(localized:"Skydive replied") }
         switch kind {
         case .reply: return "Skydive"
-        case .done: return "Skydive · 完成"
-        case .help: return "Skydive 需要帮助"
+        case .done: return String(localized:"Skydive · Done")
+        case .help: return String(localized:"Skydive needs help")
         case .progress: return "Skydive"
         }
     }
 
     private static func alertConfiguration(for note: SessionNote, hidden: Bool) -> AlertConfiguration {
         let title = alertTitle(for: note.kind, hidden: hidden)
-        let body = hidden ? "打开 Skydive 阅读回复。" : note.text
+        let body = hidden ? String(localized:"Open Skydive to read the reply.") : note.text
         return AlertConfiguration(title: "\(title)", body: "\(body)", sound: .default)
     }
 
@@ -215,6 +218,9 @@ import Foundation
         }
     }
 
+    /// Seconds until an alert stops covering the top of the screen.
+    var expandedFor: Double { max(0, dispatch.expandedUntil - ProcessInfo.processInfo.systemUptime) }
+
     func performedAction() {
         guard Self.isLive(current), state.sharingActive else { return }
         let now = ProcessInfo.processInfo.systemUptime
@@ -313,5 +319,44 @@ import Foundation
                 await current.end(nil, dismissalPolicy: .immediate)
             }
         }
+    }
+}
+
+/// Shows the pairing code in the Dynamic Island. It doesn't need notification
+/// permission, so it works after the user declines that.
+@MainActor final class PairingActivity {
+    private var current: Activity<PairingAttributes>?
+    private var paired = false
+    var isShowing: Bool { current?.activityState == .active }
+
+    /// iOS only starts an activity while Skydive is in front.
+    func show(_ code: String) {
+        if isShowing, current?.attributes.code == code { return }
+        end()
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        // The code is useless soon after iOS suspends an abandoned attempt.
+        current = try? Activity.request(attributes: PairingAttributes(code: code),
+            content: ActivityContent(state: .init(), staleDate: Date().addingTimeInterval(300)))
+    }
+
+    /// Point back to Skydive, where setup continues.
+    func finish() {
+        guard let current else { return }
+        paired = true
+        Task { await current.update(ActivityContent(state: .init(paired: true), staleDate: Date().addingTimeInterval(300))) }
+    }
+
+    /// Pairing work ended. Keep a success message until the user returns.
+    func pairingEnded(backgrounded: Bool) {
+        if !paired || !backgrounded { end() }
+    }
+
+    func returnedToApp() { if paired { end() } }
+
+    func end() {
+        paired = false
+        guard let current else { return }
+        self.current = nil
+        Task { await current.end(nil, dismissalPolicy: .immediate) }
     }
 }

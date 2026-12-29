@@ -77,7 +77,7 @@ struct DuoTextCheck: View {
                     Button("测试中文和回车") { start(unicode:true) }
                         .buttonStyle(.borderedProminent).disabled(job != nil || !enabled)
                     Text(enabled
-                         ? "「\(DuoText.sample)」会覆盖剪贴板，可能同步至其他设备。核对完整文字后才在本页测试一次回车。"
+                         ? "「\(DuoText.sample)」会临时借用剪贴板并尝试恢复，可能同步至其他设备。核对完整文字后才在本页测试一次回车。"
                          : "请先在设置开启「中文与长文本输入」。两项测试均无需开启消息发送。")
                         .font(.footnote).foregroundStyle(.secondary)
                     Text("测试仅限本页，不启动语音或共享，不向联系人发送消息。")
@@ -153,7 +153,7 @@ struct DuoTextCheck: View {
         let expected = unicode ? DuoText.sample : DuoText.searchSample
         detail = unicode ? "正在核对粘贴文字…" : "正在逐键输入搜索词…"
         let plan = try DuoText.plan(["type":"computer.text","text":expected],
-                                    pasteEnabled:enabled,available:skydive_text_available())
+                                    pasteEnabled:enabled,available:ClipboardPaste.available)
         guard plan == (unicode ? .paste(expected) : .keyboard(expected)), valid(), field.text == "" else {
             throw DuoText.Problem.changed
         }

@@ -27,18 +27,23 @@ struct DeviceSummary {
     var reachability:State = .reachable
 }
 struct Frame {
+    var skydiveDisplayReady = true, skydiveHasContent = true
     struct Metadata {
         enum Orientation { case portrait, landscape }
         var receivedAt = Date()
         var orientation = Orientation.portrait
     }
     var metadata = Metadata()
-    var skydiveHasContent = true
-    var skydiveDisplayReady = true
+    var image = (width:1320,height:2868)
 }
+// The native side reports CarPlay's state; the test plays it back.
+nonisolated(unsafe) var carSelected = false
+nonisolated(unsafe) var carStatus: Int32 = 0
+func skydive_carplay_select(_ on: Bool) { carSelected = on; carStatus = 0 }
+func skydive_carplay_status() -> Int32 { carStatus }
 @MainActor final class Tunnel {
     var calls = 0
-    func connect(peer:String) async throws { calls += 1 }
+    func connect(displayName:String) async throws { calls += 1 }
 }
 @MainActor final class ProbeModel {
     struct Agent { var active = false }
@@ -46,19 +51,20 @@ struct Frame {
     var latestFrame:Frame?
     var hasSession = false, pairing = false, connecting = false, closing = false
     var initialized = false, backgrounded = false, canStart = true, discoveryActive = false
-    let vpnPeer = "10.7.0.1"
     var phoneReady:Bool { hasSession && latestFrame?.skydiveDisplayReady == true }
     let localConnection = Tunnel()
     var devices = [DeviceSummary(id:.init(rawValue:"one"))]
     var opened:String?
-    var fail = false, blank = false
+    var fail = false
+    var refusals = 0, refusing = false
+    func lastRefusal() async -> Int { refusals }
     var stops = 0
     func stop() async { stops += 1; discoveryActive = false; hasSession = false; latestFrame = nil }
     func prepare() async { initialized = true }
-    func startDiscovery() { discoveryActive = true }
+    func startDiscovery() { discoveryActive = true; if refusing { refusals += 1 } }
     func connect(to device:DeviceSummary) {
         opened = device.id.rawValue
-        if !fail { hasSession = true; latestFrame = Frame(skydiveHasContent: !blank) }
+        if !fail { hasSession = true; latestFrame = Frame() }
     }
 }
 @main struct Test {
@@ -68,6 +74,14 @@ struct Frame {
         precondition(model.opened == "one" && model.readyToStream)
         try await model.restorePhone()
         precondition(model.localConnection.calls == 1)
+        model.latestFrame?.metadata.orientation = .landscape
+        model.latestFrame?.image = (2853,2007)
+        precondition(model.readyToStream)
+        model.latestFrame?.skydiveHasContent = false
+        precondition(!model.readyToStream)
+        model.latestFrame?.skydiveHasContent = true
+        model.latestFrame?.skydiveDisplayReady = false
+        precondition(!model.readyToStream)
         model.latestFrame = nil
         Task { @MainActor in model.latestFrame = Frame() }
         try await model.restorePhone()
@@ -96,6 +110,22 @@ struct Frame {
         do { try await model.restorePhone(); fatalError() } catch GlideReconnectError.unavailable {}
         model.devices = []
         do { try await model.restorePhone(); fatalError() } catch GlideReconnectError.pairing {}
+        // A refusal ends the attempt at once, an earlier one doesn't, and a retry works.
+        let refused = ProbeModel()
+        refused.refusing = true
+        refused.devices[0].reachability = .unavailable
+        let asked = ContinuousClock.now
+        for _ in 0..<2 {
+            do { try await refused.restorePhone(); fatalError() } catch GlideReconnectError.refused {}
+        }
+        precondition(ContinuousClock.now - asked < .seconds(3) && refused.opened == nil)
+        refused.refusing = false
+        Task { @MainActor in
+            try await Task.sleep(for:.milliseconds(500))
+            refused.devices[0].reachability = .reachable
+        }
+        try await refused.restorePhone()
+        precondition(refused.readyToStream)
         let idle = ProbeModel()
         idle.initialized = true
         idle.discoveryActive = false
@@ -104,22 +134,35 @@ struct Frame {
         await idle.stop()
         try await idle.restorePhone()
         precondition(idle.readyToStream && idle.opened == "one")
-        idle.latestFrame?.metadata.orientation = .landscape
-        precondition(idle.readyToStream)
-        idle.latestFrame?.skydiveHasContent = false
-        precondition(!idle.readyToStream)
+        let opening = Task { try await idle.openCarPlay() }
+        try await Task.sleep(for:.milliseconds(90))
+        precondition(carSelected)
+        // A phone image captured before the switch must not count.
+        idle.latestFrame = Frame()
+        carStatus = 1
+        try await Task.sleep(for:.milliseconds(90))
+        var wide = Frame(); wide.image = (850,510)
+        // DeviceHub labels every wide image landscape, whichever way the phone is held.
+        wide.metadata.orientation = .landscape
+        idle.latestFrame = wide
+        try await opening.value
+        precondition(carSelected && idle.stops == 1)
+        try await idle.restorePhone()
+        precondition(!carSelected)
         await idle.stop()
-        idle.blank = true
-        Task { @MainActor in
-            for _ in 0..<18 {
-                try? await Task.sleep(for: .milliseconds(145))
-                idle.latestFrame?.metadata.receivedAt = Date()
-            }
-        }
-        do { try await idle.restorePhone(); fatalError("blank screen accepted") }
-        catch GlideReconnectError.blackScreen {}
-        precondition(!idle.hasSession)
-        print("Reconnect, cancellation and repeated screenshot sessions passed")
+        try await idle.restorePhone()
+        let absent = Task { try await idle.openCarPlay() }
+        try await Task.sleep(for:.milliseconds(90))
+        carStatus = -1
+        do { try await absent.value; fatalError() } catch GlideReconnectError.carPlay {}
+        precondition(!carSelected && !idle.hasSession)
+        try await idle.restorePhone()
+        let cancelled = Task { try await idle.openCarPlay() }
+        try await Task.sleep(for:.milliseconds(90))
+        cancelled.cancel()
+        do { try await cancelled.value; fatalError() } catch is CancellationError {}
+        precondition(!carSelected && !idle.hasSession)
+        print("Reconnect, CarPlay switching, cancellation and repeated screenshot sessions passed")
     }
 }
 SWIFT

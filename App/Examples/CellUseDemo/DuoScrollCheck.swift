@@ -180,7 +180,7 @@ struct DuoScrollCheck: View {
               !list.isTracking, !peer.isTracking, list.contentSize.height > list.bounds.height+40 else { throw blocked }
         let scale = layout.target.height/layout.screen.height
         guard scale >= 0.14 else { throw blocked }
-        var cursor = GlideCursor(width:720,height:2*Int((360.0*Double(h)/Double(w)).rounded()))
+        var cursor = GlideCursor(screen:CGSize(width:w,height:h),car:false)
         _ = try cursor.decode(["type":"computer.move","x":Double(cursor.width)*center.x,"y":Double(cursor.height)*center.y])
         guard let action = try cursor.decode(["type":"computer.scroll","dy":scale >= 0.42 ? -8 : -2]),
               case let .swipe(x,y,u,v,_) = action,

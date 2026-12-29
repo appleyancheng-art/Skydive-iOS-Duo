@@ -32,7 +32,6 @@ final class OnDeviceAgentRun {
          extended: Bool = false, demo: String = "calculator", onEnded: @escaping () -> Void) {
         var configuration = PhoneActionRunner.Configuration()
         if demo == "Glide" {
-            configuration.allowsLandscape = true
             configuration.initialDelay = 4
             configuration.decisionTimeout = 10
             configuration.maximumDecisionFrameAge = 10

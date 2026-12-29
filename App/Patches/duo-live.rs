@@ -1,4 +1,4 @@
-// Skydive iPhone Duo, build 79. Still screenshots and paired input only.
+// Skydive iPhone Duo, build 83. Still screenshots and paired input only.
 // Never acquire a display-sharing session while preparing or sending a touch.
 mod duo_live {
     use super::*;
@@ -87,7 +87,7 @@ mod duo_live {
         let items = timeout(Duration::from_millis(850), hid.list_connected_services())
             .await.map_err(|_| unavailable())?.map_err(|_| unavailable())?;
         let id = surface(target, &items).ok_or_else(unavailable)?;
-        hid.select_registered_touchscreen(id);
+        hid.set_touch_service(Some(id));
         Ok(())
     }
 

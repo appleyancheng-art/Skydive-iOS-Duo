@@ -16,4 +16,5 @@ edition = "2024"
 tokio = { version = "1.53.1", features = ["sync", "rt", "time", "macros", "test-util"] }
 EOF
 # Both cases exercise the single process-wide session owner.
-cargo test --manifest-path "$tmp/Cargo.toml" -- --test-threads=1
+cp .build/glide-pairing/Rust/Cargo.lock "$tmp/Cargo.lock"
+cargo test --offline --manifest-path "$tmp/Cargo.toml" -- --test-threads=1

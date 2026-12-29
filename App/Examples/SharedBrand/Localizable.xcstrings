@@ -1,0 +1,5899 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (build %@)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（构建版本 %2$@）"
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剩余 %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · 剩余 %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %lld inputs accepted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · 已接受 %2$lld 次输入"
+          }
+        }
+      }
+    },
+    "%@%% used": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已用 %@%%"
+          }
+        }
+      }
+    },
+    "%lld earlier events omitted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已省略 %lld 个较早的事件"
+          }
+        }
+      }
+    },
+    "%lld hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld ms avg": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均 %lld ms"
+          }
+        }
+      }
+    },
+    "%lld of 8": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld，最高 8"
+          }
+        }
+      }
+    },
+    "1. Open iPhone Settings and choose Action Button.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 打开 iPhone 的“设置”，选择“操作按钮”。"
+          }
+        }
+      }
+    },
+    "2. Swipe to Shortcut, then tap Choose a Shortcut.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 滑动到“快捷指令”，然后轻点“选取快捷指令”。"
+          }
+        }
+      }
+    },
+    "3. Search for Start Skydive and select it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 搜索并选择“启动 Skydive”。"
+          }
+        }
+      }
+    },
+    "Account limits unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时无法获取账户额度"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允许"
+          }
+        }
+      }
+    },
+    "API error %lld. Check key and billing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 错误 %lld。请检查密钥和账单。"
+          }
+        }
+      }
+    },
+    "Account limits unavailable. Pull down to retry.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法获取账户限额。下拉可重试。"
+          }
+        }
+      }
+    },
+    "Account usage": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户用量"
+          }
+        }
+      }
+    },
+    "Action Button": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作按钮"
+          }
+        }
+      }
+    },
+    "Actions delivered": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已执行操作"
+          }
+        }
+      }
+    },
+    "Alarm shortcut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闹钟快捷指令"
+          }
+        }
+      }
+    },
+    "Allow Skydive to add a VPN configuration. If another VPN is active, pause it first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请允许 Skydive 添加 VPN 配置。如果正在使用其他 VPN，请先将其暂停。"
+          }
+        }
+      }
+    },
+    "Allow Skydive to add photos in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”中允许 Skydive 添加照片。"
+          }
+        }
+      }
+    },
+    "Allow full access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许完全访问"
+          }
+        }
+      }
+    },
+    "Allow full access?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许完全访问？"
+          }
+        }
+      }
+    },
+    "Allow microphone access for Skydive in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”中允许 Skydive 访问麦克风。"
+          }
+        }
+      }
+    },
+    "Allow microphone access in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”中允许访问麦克风。"
+          }
+        }
+      }
+    },
+    "Allow one action in the next app?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许在下一个 App 中执行一次操作？"
+          }
+        }
+      }
+    },
+    "Allow the requests from iOS. You may need to enter your iPhone passcode.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请允许 iOS 弹出的请求。你可能需要输入 iPhone 密码。"
+          }
+        }
+      }
+    },
+    "App service declined or couldn’t confirm the launch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 服务拒绝启动或无法确认"
+          }
+        }
+      }
+    },
+    "App service timed out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 服务超时"
+          }
+        }
+      }
+    },
+    "App service unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 服务不可用"
+          }
+        }
+      }
+    },
+    "Applies to iPhone and CarPlay from the next session. Payments, passwords and verification codes always stay with you. The assistant follows these rules but can make mistakes, so keep an eye on it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适用于 iPhone 和 CarPlay，从下次会话开始生效。付款、密码和验证码始终由你自己处理。助手会遵守这些规则，但也可能出错，请留意它的操作。"
+          }
+        }
+      }
+    },
+    "Approve for me": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮我批准"
+          }
+        }
+      }
+    },
+    "Approve on OpenAI": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 OpenAI 页面批准"
+          }
+        }
+      }
+    },
+    "Approving actions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作批准"
+          }
+        }
+      }
+    },
+    "Ask Skydive a question during a session. You can listen to the answers here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话中向 Skydive 提问，可以在这里收听回答。"
+          }
+        }
+      }
+    },
+    "Ask Skydive a question during a session. Your answers will appear here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在会话中向 Skydive 提问，回答会显示在这里。"
+          }
+        }
+      }
+    },
+    "Ask before sharing next time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下次共享前询问"
+          }
+        }
+      }
+    },
+    "Audio interruptions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频中断"
+          }
+        }
+      }
+    },
+    "Audio packets sent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已发送音频包"
+          }
+        }
+      }
+    },
+    "Average frame age": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均画面延迟"
+          }
+        }
+      }
+    },
+    "Average frame processing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均画面处理时间"
+          }
+        }
+      }
+    },
+    "Background · registered link": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台 · 已注册链接"
+          }
+        }
+      }
+    },
+    "Background · universal link fallback": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台 · 改用通用链接"
+          }
+        }
+      }
+    },
+    "Background · unrecognized link": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台 · 无法识别的链接"
+          }
+        }
+      }
+    },
+    "Based on account changes during the run. Other sessions, rounding and delayed updates can affect this estimate.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据会话期间的账户变化估算。其他会话、取整和更新延迟都可能影响结果。"
+          }
+        }
+      }
+    },
+    "Blocked by OpenAI": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被 OpenAI 拦截"
+          }
+        }
+      }
+    },
+    "Browser sign-in unavailable. Try the code option.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法使用浏览器登录，请改用代码登录。"
+          }
+        }
+      }
+    },
+    "Build": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "构建版本"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancel sign-in": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消登录"
+          }
+        }
+      }
+    },
+    "CarPlay": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay"
+          }
+        }
+      }
+    },
+    "CarPlay isn’t connected. Connect it and try again, or choose iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay 未连接。请连接后重试，或改选 iPhone。"
+          }
+        }
+      }
+    },
+    "Channel closed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通道已关闭。"
+          }
+        }
+      }
+    },
+    "Check Wi-Fi and Skydive’s Local Network permission, then try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查 Wi-Fi 和 Skydive 的“本地网络”权限，然后重试。"
+          }
+        }
+      }
+    },
+    "Check that CarPlay is still connected.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查 CarPlay 是否仍处于连接状态。"
+          }
+        }
+      }
+    },
+    "Check your microphone and audio input.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查麦克风和音频输入。"
+          }
+        }
+      }
+    },
+    "Check your network and start another session.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查网络，然后开始新会话。"
+          }
+        }
+      }
+    },
+    "Checking account change…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查账户变化…"
+          }
+        }
+      }
+    },
+    "Checking screen capture…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查屏幕截取…"
+          }
+        }
+      }
+    },
+    "Checking the screen…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在查看屏幕…"
+          }
+        }
+      }
+    },
+    "Checking this action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查此操作"
+          }
+        }
+      }
+    },
+    "Checking your iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查 iPhone"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在查询…"
+          }
+        }
+      }
+    },
+    "Choose only the iPhone you’re holding.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请只选择你手中的这台 iPhone。"
+          }
+        }
+      }
+    },
+    "Clock, Spotify and Maps can open without Search. The optional alarm routine requires a trusted shortcut named Skydive Alarms.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时钟、Spotify 和地图无需搜索即可直接打开。可选的闹钟功能需要一个你信任的快捷指令，名称必须为 Skydive Alarms。"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "Close this sheet and reconnect to run another task.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如需运行其他任务，请关闭此页面并重新连接。"
+          }
+        }
+      }
+    },
+    "Code expired": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对码已过期"
+          }
+        }
+      }
+    },
+    "Command batches": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指令批次"
+          }
+        }
+      }
+    },
+    "Commands declined": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒绝指令"
+          }
+        }
+      }
+    },
+    "Confirmation needed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要确认"
+          }
+        }
+      }
+    },
+    "Connect ChatGPT": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 ChatGPT"
+          }
+        }
+      }
+    },
+    "Connect ChatGPT?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 ChatGPT？"
+          }
+        }
+      }
+    },
+    "Connect this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接这台 iPhone"
+          }
+        }
+      }
+    },
+    "Connect your iPhone in portrait first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在竖屏状态下连接 iPhone。"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
+          }
+        }
+      }
+    },
+    "Connecting": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接"
+          }
+        }
+      }
+    },
+    "Connecting…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接…"
+          }
+        }
+      }
+    },
+    "Connecting… Stay on this screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接… 请停留在此页面"
+          }
+        }
+      }
+    },
+    "Connection lost": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接已断开"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
+    },
+    "Control mode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制模式"
+          }
+        }
+      }
+    },
+    "Control stalls": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制停顿"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝"
+          }
+        }
+      }
+    },
+    "Copy code & open OpenAI": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝代码并打开 OpenAI"
+          }
+        }
+      }
+    },
+    "Copy the code and open OpenAI in one tap.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一键拷贝代码并打开 OpenAI。"
+          }
+        }
+      }
+    },
+    "Could not acknowledge command.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认指令。"
+          }
+        }
+      }
+    },
+    "Couldn’t access saved replies. Unlock this iPhone and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法访问已保存的回复。请解锁这台 iPhone 后重试。"
+          }
+        }
+      }
+    },
+    "Couldn’t connect. Check Phone control and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接。请检查“手机控制”后重试。"
+          }
+        }
+      }
+    },
+    "Couldn’t delete the report.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法删除报告。"
+          }
+        }
+      }
+    },
+    "Couldn’t remove the saved sign-in. Unlock your iPhone and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法移除已保存的登录信息。请解锁 iPhone 后重试。"
+          }
+        }
+      }
+    },
+    "Couldn’t renew your sign-in. Try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法续期登录，请重试。"
+          }
+        }
+      }
+    },
+    "Couldn’t sign out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法退出登录"
+          }
+        }
+      }
+    },
+    "Couldn’t start the mic. %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法启动麦克风。%@"
+          }
+        }
+      }
+    },
+    "Couldn’t unmute Skydive.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法取消 Skydive 的静音。"
+          }
+        }
+      }
+    },
+    "Couldn’t unmute this app.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法取消此 App 的静音。"
+          }
+        }
+      }
+    },
+    "Delete all": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部删除"
+          }
+        }
+      }
+    },
+    "Delete all local session reports?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除所有本地会话报告？"
+          }
+        }
+      }
+    },
+    "Delete all replies": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除所有回复"
+          }
+        }
+      }
+    },
+    "Delete all replies?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除所有回复？"
+          }
+        }
+      }
+    },
+    "Delete all reports": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除所有报告"
+          }
+        }
+      }
+    },
+    "Delete history": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除历史记录"
+          }
+        }
+      }
+    },
+    "Detected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已检测到"
+          }
+        }
+      }
+    },
+    "Dictate Scroll up or down, Tap followed by a unique visible label, or Type followed by text. Type accepts up to 32 printable ASCII characters. Skydive keeps screen images on this phone in Local mode.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可听写或输入“向上滚动”“向下滚动”、“点按”加屏幕上唯一的标签文字，或“输入”加文字，也支持英文指令。“输入”最多接受 32 个可打印 ASCII 字符，不支持中文内容。本地模式下，屏幕图像只保留在这台手机上。"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开连接"
+          }
+        }
+      }
+    },
+    "Does what you say without asking": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按明确口头要求直接操作。支付、密码、验证码和系统授权仍由你处理"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Drag cancelled.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动已取消。"
+          }
+        }
+      }
+    },
+    "Duplicate frames skipped": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过的重复画面"
+          }
+        }
+      }
+    },
+    "Duration": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时长"
+          }
+        }
+      }
+    },
+    "Earlier run": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较早的会话"
+          }
+        }
+      }
+    },
+    "End any other phone control session, then try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请结束其他手机控制会话，然后重试。"
+          }
+        }
+      }
+    },
+    "End reason": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束原因"
+          }
+        }
+      }
+    },
+    "Enter Skydive’s six digits": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 Skydive 的六位数字"
+          }
+        }
+      }
+    },
+    "Error after reply": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回复后出错"
+          }
+        }
+      }
+    },
+    "Error before reply": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回复前出错"
+          }
+        }
+      }
+    },
+    "Error queued": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错误排队时间"
+          }
+        }
+      }
+    },
+    "Error references last reply": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错误与上次回复相关"
+          }
+        }
+      }
+    },
+    "Estimated usage": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预估用量"
+          }
+        }
+      }
+    },
+    "Finish signing in with OpenAI.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 OpenAI 页面完成登录。"
+          }
+        }
+      }
+    },
+    "Finish this in Skydive on your iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 iPhone 上的 Skydive 里完成"
+          }
+        }
+      }
+    },
+    "First to last input": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次到最后一次输入"
+          }
+        }
+      }
+    },
+    "Foreground · registered link": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前台 · 已注册链接"
+          }
+        }
+      }
+    },
+    "Foreground · universal link fallback": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前台 · 改用通用链接"
+          }
+        }
+      }
+    },
+    "Foreground · unrecognized link": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前台 · 无法识别的链接"
+          }
+        }
+      }
+    },
+    "Frame processing includes resizing and duplicate checks. Input timing excludes startup and the final voice reply.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面处理包括缩放和重复检查。输入时间不含启动过程和最后的语音回复。"
+          }
+        }
+      }
+    },
+    "Full access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全访问"
+          }
+        }
+      }
+    },
+    "Getting ready…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备…"
+          }
+        }
+      }
+    },
+    "Give Skydive control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 Skydive 控制手机"
+          }
+        }
+      }
+    },
+    "Go to Privacy & Security → Developer Mode.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往“隐私与安全性”→“开发者模式”。"
+          }
+        }
+      }
+    },
+    "Help shown": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "求助次数"
+          }
+        }
+      }
+    },
+    "Hide reply previews": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏回复预览"
+          }
+        }
+      }
+    },
+    "Hold this iPhone upright, unlock it and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将这台 iPhone 竖直握持并解锁，然后重试。"
+          }
+        }
+      }
+    },
+    "Hold your iPhone upright and tap Start again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将 iPhone 竖直握持，然后重新开始会话。"
+          }
+        }
+      }
+    },
+    "Hold your iPhone upright to continue.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将 iPhone 竖直握持以继续。"
+          }
+        }
+      }
+    },
+    "Home unavailable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法返回主屏幕。"
+          }
+        }
+      }
+    },
+    "I can’t do that on CarPlay.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我无法在 CarPlay 上执行此操作。"
+          }
+        }
+      }
+    },
+    "I can’t perform that action on this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我无法在这台 iPhone 上执行该操作。"
+          }
+        }
+      }
+    },
+    "I couldn’t control this screen. Try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我无法控制当前屏幕，请重试。"
+          }
+        }
+      }
+    },
+    "I couldn’t save the screenshot.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存截屏。"
+          }
+        }
+      }
+    },
+    "I couldn’t see an updated screen.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我没有看到更新后的屏幕。"
+          }
+        }
+      }
+    },
+    "If asked, enter your iPhone passcode first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如有提示，请先输入 iPhone 密码。"
+          }
+        }
+      }
+    },
+    "If control doesn’t return, reconnect in Skydive.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果控制未恢复，请在 Skydive 中重新连接。"
+          }
+        }
+      }
+    },
+    "Incomplete report": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告不完整"
+          }
+        }
+      }
+    },
+    "Input after last Help": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近一次求助后的输入"
+          }
+        }
+      }
+    },
+    "Input unavailable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入不可用。"
+          }
+        }
+      }
+    },
+    "Invalid command.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指令无效。"
+          }
+        }
+      }
+    },
+    "Invalid touch sequence.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控序列无效。"
+          }
+        }
+      }
+    },
+    "Keep Wi-Fi on and hold your phone upright. Skydive is checking the screen and touch controls.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请保持 Wi-Fi 打开并将手机竖直握持。Skydive 正在检查屏幕和触控。"
+          }
+        }
+      }
+    },
+    "Keep your iPhone upright while Skydive connects.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 连接期间，请保持 iPhone 竖直。"
+          }
+        }
+      }
+    },
+    "Latest · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 · %@"
+          }
+        }
+      }
+    },
+    "Launch cancelled.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消启动。"
+          }
+        }
+      }
+    },
+    "Launch request expired": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动请求已过期"
+          }
+        }
+      }
+    },
+    "Launch unavailable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法启动 App。"
+          }
+        }
+      }
+    },
+    "Let’s try again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重试"
+          }
+        }
+      }
+    },
+    "Listening": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在聆听"
+          }
+        }
+      }
+    },
+    "Listening · Open any app and keep talking": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在聆听 · 可以打开其他 App 继续说"
+          }
+        }
+      }
+    },
+    "Live channel closed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时通道已关闭。"
+          }
+        }
+      }
+    },
+    "Live connection": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时连接"
+          }
+        }
+      }
+    },
+    "Local": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地"
+          }
+        }
+      }
+    },
+    "Local network": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地网络"
+          }
+        }
+      }
+    },
+    "Message": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新消息"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风"
+          }
+        }
+      }
+    },
+    "Microphone level": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风音量"
+          }
+        }
+      }
+    },
+    "Microphone retries": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风重试次数"
+          }
+        }
+      }
+    },
+    "Microphone signal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风信号"
+          }
+        }
+      }
+    },
+    "Microphone track unavailable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风音轨不可用。"
+          }
+        }
+      }
+    },
+    "Model stopped. Check the result.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型已停止，请检查结果。"
+          }
+        }
+      }
+    },
+    "More options": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多选项"
+          }
+        }
+      }
+    },
+    "Moving frames held back": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂缓发送的动态画面"
+          }
+        }
+      }
+    },
+    "Needs help": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要协助"
+          }
+        }
+      }
+    },
+    "No": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "否"
+          }
+        }
+      }
+    },
+    "No command channel.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有指令通道。"
+          }
+        }
+      }
+    },
+    "No comparable usage readings yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无可比较的用量数据。"
+          }
+        }
+      }
+    },
+    "No microphone available.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可用的麦克风。"
+          }
+        }
+      }
+    },
+    "No replies yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无回复"
+          }
+        }
+      }
+    },
+    "No report yet. Your next live session will save a report here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无报告。下次实时会话的报告会保存在这里。"
+          }
+        }
+      }
+    },
+    "No sound detected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未检测到声音"
+          }
+        }
+      }
+    },
+    "No visible change": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无明显变化"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
+        }
+      }
+    },
+    "Once set up, this starts sharing your screen and microphone with OpenAI. Your sharing confirmation setting still applies.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置完成后，按住即会开始与 OpenAI 共享屏幕和麦克风。共享前确认的设置仍然有效。"
+          }
+        }
+      }
+    },
+    "Only on this iPhone. No audio is saved or sent. Other audio may pause.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在这台 iPhone 上进行，不会保存或发送音频。其他音频可能会暂停。"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开系统设置"
+          }
+        }
+      }
+    },
+    "Open Settings → Privacy & Security → Developer Mode. Turn it on and follow the restart instructions.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请前往“设置”→“隐私与安全性”→“开发者模式”，将其打开并按提示重新启动。"
+          }
+        }
+      }
+    },
+    "Open Skydive and start sharing your screen and microphone with OpenAI using your sharing preferences.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Skydive，并按你的共享偏好设置开始与 OpenAI 共享屏幕和麦克风。"
+          }
+        }
+      }
+    },
+    "Open Skydive settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Skydive 的系统设置"
+          }
+        }
+      }
+    },
+    "Open Skydive to read the reply.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Skydive 查看回复。"
+          }
+        }
+      }
+    },
+    "Open Skydive to reconnect this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Skydive 重新连接这台 iPhone。"
+          }
+        }
+      }
+    },
+    "Open Skydive to unmute and resume.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Skydive 取消静音并继续。"
+          }
+        }
+      }
+    },
+    "Open apps directly": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接打开 App"
+          }
+        }
+      }
+    },
+    "OpenAI API key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API 密钥"
+          }
+        }
+      }
+    },
+    "OpenAI Vision": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 视觉"
+          }
+        }
+      }
+    },
+    "OpenAI did not complete sign-in.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 未完成登录。"
+          }
+        }
+      }
+    },
+    "OpenAI did not return a device code.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 未返回设备代码。"
+          }
+        }
+      }
+    },
+    "OpenAI’s safety check blocked the last action and the session ended. Finish it yourself, then start another session.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 的安全检查拦下了上一步操作，会话已结束。请自己完成这一步，再开始新会话。"
+          }
+        }
+      }
+    },
+    "Other controls": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他控制"
+          }
+        }
+      }
+    },
+    "Pair again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新配对"
+          }
+        }
+      }
+    },
+    "Pair this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对这台 iPhone"
+          }
+        }
+      }
+    },
+    "Paired": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对完成"
+          }
+        }
+      }
+    },
+    "Paired launch accepted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已接受配对启动"
+          }
+        }
+      }
+    },
+    "Pairing didn’t finish. Start again, select Skydive in Developer Mode and enter the new code promptly.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对未完成。请重新开始，在“开发者模式”中选择 Skydive，并尽快输入新的配对码。"
+          }
+        }
+      }
+    },
+    "Pairing timed out. Turn on Wi-Fi and start again for a fresh code.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对超时。请打开 Wi-Fi，重新开始以获取新的配对码。"
+          }
+        }
+      }
+    },
+    "Paste the code on OpenAI’s page and approve. Tap Done to return.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 OpenAI 页面粘贴代码并批准，然后轻点“完成”返回。"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停"
+          }
+        }
+      }
+    },
+    "Pause or stop anytime": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可随时暂停或停止"
+          }
+        }
+      }
+    },
+    "Pause sharing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停共享"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停"
+          }
+        }
+      }
+    },
+    "Paused · Audio interrupted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停 · 音频中断"
+          }
+        }
+      }
+    },
+    "Paused · Mic muted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停 · 麦克风静音"
+          }
+        }
+      }
+    },
+    "Peak microphone level": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风峰值音量"
+          }
+        }
+      }
+    },
+    "Performance": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "性能"
+          }
+        }
+      }
+    },
+    "Phone control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制"
+          }
+        }
+      }
+    },
+    "Phone control disconnected.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制已断开。"
+          }
+        }
+      }
+    },
+    "Phone control is busy. Try again in a moment.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制正忙，请稍后再试。"
+          }
+        }
+      }
+    },
+    "Phone disconnected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机已断开"
+          }
+        }
+      }
+    },
+    "Phone setup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机设置"
+          }
+        }
+      }
+    },
+    "Pickup %lld ms · App service %lld ms": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接收 %1$lld ms · App 服务 %2$lld ms"
+          }
+        }
+      }
+    },
+    "Please wait a moment and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍等片刻后重试。"
+          }
+        }
+      }
+    },
+    "Prepare the target app first. After starting, switch to it within 4 seconds. Return here to stop.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先准备好目标 App。开始后，请在 4 秒内切换过去。返回这里即可停止。"
+          }
+        }
+      }
+    },
+    "Preparing your code": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在生成配对码"
+          }
+        }
+      }
+    },
+    "Press and hold the Action Button to open Skydive. Unlock your iPhone if asked.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住操作按钮即可打开 Skydive。如有提示，请解锁 iPhone。"
+          }
+        }
+      }
+    },
+    "Queued for %lld ms": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排队 %lld ms"
+          }
+        }
+      }
+    },
+    "Read full message": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阅读全文"
+          }
+        }
+      }
+    },
+    "Ready to dive?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备好了吗？"
+          }
+        }
+      }
+    },
+    "Reconnect": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新连接"
+          }
+        }
+      }
+    },
+    "Reconnect your iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新连接 iPhone"
+          }
+        }
+      }
+    },
+    "Reconnect your iPhone to Xcode on your Mac once to prepare it for control, then try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将 iPhone 重新连接到 Mac 上的 Xcode 一次，完成控制准备，然后重试。"
+          }
+        }
+      }
+    },
+    "Reconnecting the microphone…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重新连接麦克风…"
+          }
+        }
+      }
+    },
+    "Replies": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回复"
+          }
+        }
+      }
+    },
+    "Reply": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回复"
+          }
+        }
+      }
+    },
+    "Reply unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回复不可用"
+          }
+        }
+      }
+    },
+    "Requested %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求 %@"
+          }
+        }
+      }
+    },
+    "Resets %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 重置"
+          }
+        }
+      }
+    },
+    "Restart pairing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新开始配对"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
+    },
+    "Resume in Skydive when your audio is available.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频可用后，请在 Skydive 中继续。"
+          }
+        }
+      }
+    },
+    "Return to Skydive after pairing. If you forget the code, switch back here to read it again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对后返回 Skydive。如果忘记配对码，可切换回来再次查看。"
+          }
+        }
+      }
+    },
+    "Return to Skydive during a live session to stop it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时会话期间，返回 Skydive 即可停止会话。"
+          }
+        }
+      }
+    },
+    "Return to phone setup to connect.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请返回手机设置进行连接。"
+          }
+        }
+      }
+    },
+    "Review the action on your iPhone before continuing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续前，请在 iPhone 上检查该操作。"
+          }
+        }
+      }
+    },
+    "Rotate your iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请旋转 iPhone"
+          }
+        }
+      }
+    },
+    "Run": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话"
+          }
+        }
+      }
+    },
+    "Say a few words during the five-second test.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在五秒测试期间说几句话。"
+          }
+        }
+      }
+    },
+    "Say “Run my alarm shortcut” to run your saved Skydive Alarms shortcut once per session. Only enable this if you trust its actions.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "说“运行我的闹钟快捷指令”，即可运行你保存的 Skydive Alarms 快捷指令，每次会话限一次。请仅在信任其操作时启用。"
+          }
+        }
+      }
+    },
+    "Screen capture is working.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕截取正常。"
+          }
+        }
+      }
+    },
+    "Screen changed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕已变化。"
+          }
+        }
+      }
+    },
+    "Screen connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕已连接"
+          }
+        }
+      }
+    },
+    "Screen control paused.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕控制已暂停。"
+          }
+        }
+      }
+    },
+    "Screen frames per second": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每秒屏幕帧数"
+          }
+        }
+      }
+    },
+    "Screen to control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要控制的屏幕"
+          }
+        }
+      }
+    },
+    "Screen track unavailable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕轨道不可用。"
+          }
+        }
+      }
+    },
+    "Screen update after navigation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导航后屏幕更新"
+          }
+        }
+      }
+    },
+    "Screen update after tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点后屏幕更新"
+          }
+        }
+      }
+    },
+    "Screen update timed out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕更新超时"
+          }
+        }
+      }
+    },
+    "Screen update timeouts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕更新超时"
+          }
+        }
+      }
+    },
+    "Screen updated in %lld ms": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕在 %lld ms 后更新"
+          }
+        }
+      }
+    },
+    "Screenshot saved": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存截屏"
+          }
+        }
+      }
+    },
+    "Scroll down": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下滚动"
+          }
+        }
+      }
+    },
+    "Scroll waits reaching 2 seconds": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滚动等待达到 2 秒的次数"
+          }
+        }
+      }
+    },
+    "Scrolling…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在滚动…"
+          }
+        }
+      }
+    },
+    "Send screenshots to OpenAI and allow up to 3 actions?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将截图发送给 OpenAI，并允许最多 3 次操作？"
+          }
+        }
+      }
+    },
+    "Sends messages and calls you ask for. Asks before riskier actions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按你说的直接发消息、打电话，仅对风险操作请求批准"
+          }
+        }
+      }
+    },
+    "Service error": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务错误"
+          }
+        }
+      }
+    },
+    "Session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话"
+          }
+        }
+      }
+    },
+    "Session changed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话已变化。"
+          }
+        }
+      }
+    },
+    "Session ended.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话已结束。"
+          }
+        }
+      }
+    },
+    "Session history": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话历史"
+          }
+        }
+      }
+    },
+    "Set up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已设置"
+          }
+        }
+      }
+    },
+    "Set up phone control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置手机控制"
+          }
+        }
+      }
+    },
+    "Set up screen sharing and touch control.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置屏幕共享和触控。"
+          }
+        }
+      }
+    },
+    "Set up the Action Button": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置操作按钮"
+          }
+        }
+      }
+    },
+    "Setting up Skydive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在设置 Skydive"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
+    "Settings closed. Tap Start session when you’re ready.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置已关闭。准备好后轻点“开始会话”。"
+          }
+        }
+      }
+    },
+    "Settings → Privacy & Security → Developer Mode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置 → 隐私与安全性 → 开发者模式"
+          }
+        }
+      }
+    },
+    "Setup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
+    "Share screen and microphone?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享屏幕和麦克风？"
+          }
+        }
+      }
+    },
+    "Sharing paused": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享已暂停"
+          }
+        }
+      }
+    },
+    "Sharing screen and microphone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在共享屏幕和麦克风"
+          }
+        }
+      }
+    },
+    "Sharing screen and microphone with OpenAI": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在与 OpenAI 共享屏幕和麦克风"
+          }
+        }
+      }
+    },
+    "Sign in again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新登录。"
+          }
+        }
+      }
+    },
+    "Sign in first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先登录。"
+          }
+        }
+      }
+    },
+    "Sign in on OpenAI’s page. You may see Codex access. This client is unofficial and saves your sign-in in this iPhone’s Keychain until you sign out. Your screen and microphone stay off during sign-in.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 OpenAI 页面登录，页面上可能显示 Codex 访问权限。本客户端为非官方客户端，登录信息会保存在这台 iPhone 的钥匙串中，直到你退出登录。登录期间不会共享屏幕和麦克风。"
+          }
+        }
+      }
+    },
+    "Sign in with a code instead": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用代码登录"
+          }
+        }
+      }
+    },
+    "Sign out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出登录"
+          }
+        }
+      }
+    },
+    "Sign out of Skydive?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出登录 Skydive？"
+          }
+        }
+      }
+    },
+    "Sign-in expired. Request a new code.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录已过期，请重新获取代码。"
+          }
+        }
+      }
+    },
+    "Sign-in failed (HTTP %lld). Check device code access in ChatGPT settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录失败（HTTP %lld）。请在 ChatGPT 设置中检查设备代码登录权限。"
+          }
+        }
+      }
+    },
+    "Sign-in timed out. Try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录超时，请重试。"
+          }
+        }
+      }
+    },
+    "Sign-in wasn’t approved.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录未获批准。"
+          }
+        }
+      }
+    },
+    "Silent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无声"
+          }
+        }
+      }
+    },
+    "Skydive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive"
+          }
+        }
+      }
+    },
+    "Skydive can see this iPhone locally.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 可以在本地查看这台 iPhone 的屏幕。"
+          }
+        }
+      }
+    },
+    "Skydive couldn’t reach this iPhone. Check Wi-Fi and tap Start to retry.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 无法连接这台 iPhone。请检查 Wi-Fi，然后重新开始会话。"
+          }
+        }
+      }
+    },
+    "Skydive couldn’t reach this iPhone. Keep Wi-Fi on, unlock your phone and check Local Network in Skydive’s settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 无法连接这台 iPhone。请保持 Wi-Fi 打开、解锁手机，并在 Skydive 的系统设置中检查“本地网络”。"
+          }
+        }
+      }
+    },
+    "Skydive couldn’t start its local VPN. Check for another active VPN and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 无法启动本地 VPN。请检查是否有其他 VPN 正在使用，然后重试。"
+          }
+        }
+      }
+    },
+    "Skydive couldn’t verify your pairing. Open Settings, then Phone control to pair again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 无法验证配对。请打开设置中的“手机控制”重新配对。"
+          }
+        }
+      }
+    },
+    "Skydive declined the session (HTTP %lld). Check access and usage limits. The unofficial protocol may have changed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 拒绝了会话（HTTP %lld）。请检查访问权限和用量限额，也可能是非官方协议已变更。"
+          }
+        }
+      }
+    },
+    "Skydive ended the session.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 服务结束了会话。"
+          }
+        }
+      }
+    },
+    "Skydive needs a local connection to see your screen and tap for you. You choose when to share with OpenAI.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 需要本地连接才能查看屏幕并代你操作。何时与 OpenAI 共享由你决定。"
+          }
+        }
+      }
+    },
+    "Skydive needs help": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 需要协助"
+          }
+        }
+      }
+    },
+    "Skydive pairing code": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 配对码"
+          }
+        }
+      }
+    },
+    "Skydive replied": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 已回复"
+          }
+        }
+      }
+    },
+    "Skydive requests an expanded Dynamic Island for replies. Hide previews to keep the text in Skydive. You can always read answers in your inbox.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 收到回复时会请求展开灵动岛。隐藏预览后，回复内容只在 Skydive 内显示。你随时可以在收件箱中查看回答。"
+          }
+        }
+      }
+    },
+    "Skydive uses Shadowrocket or LocalDevVPN if either already routes 10.7.0.1 back to this iPhone. Otherwise tap Allow to add Skydive’s own VPN, which replaces the active one. Your regular internet traffic stays outside Skydive.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果小火箭（Shadowrocket）或 LocalDevVPN 已将 10.7.0.1 回环到这台 iPhone，Skydive 会直接使用。否则请轻点“允许”，添加 Skydive 自带的 VPN，它会取代正在使用的 VPN。你的日常上网流量不会经过 Skydive。"
+          }
+        }
+      }
+    },
+    "Skydive will send, call, post, delete and change settings without asking you first. A misheard request may not be reversible.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 会直接发送、打电话、发布、删除和更改设置，不再先询问你。听错的指令可能无法撤销。"
+          }
+        }
+      }
+    },
+    "Skydive will use your saved pairing. Keep your iPhone unlocked and Wi-Fi on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 将使用已保存的配对。请保持 iPhone 解锁并打开 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "Skydive · Done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive · 完成"
+          }
+        }
+      }
+    },
+    "Skydive’s microphone is muted.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydive 的麦克风已静音。"
+          }
+        }
+      }
+    },
+    "Sound detected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已检测到声音"
+          }
+        }
+      }
+    },
+    "Speak now…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请说话…"
+          }
+        }
+      }
+    },
+    "Stale commands blocked": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拦截的过期指令"
+          }
+        }
+      }
+    },
+    "Start Skydive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动 Skydive"
+          }
+        }
+      }
+    },
+    "Start and switch apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始并切换 App"
+          }
+        }
+      }
+    },
+    "Start listening": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始聆听"
+          }
+        }
+      }
+    },
+    "Start pairing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始配对"
+          }
+        }
+      }
+    },
+    "Start pairing again. Select Skydive in Developer Mode and enter the latest code.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新开始配对，在“开发者模式”中选择 Skydive，并输入最新的配对码。"
+          }
+        }
+      }
+    },
+    "Start session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始会话"
+          }
+        }
+      }
+    },
+    "Start session shares your screen and microphone with OpenAI until you pause or stop.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“开始会话”会与 OpenAI 共享屏幕和麦克风，直到你暂停或停止。"
+          }
+        }
+      }
+    },
+    "Start task": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始任务"
+          }
+        }
+      }
+    },
+    "Start to first sound": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从开始到首次收到声音"
+          }
+        }
+      }
+    },
+    "Starting a session shares your screen and microphone with OpenAI.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始会话后，屏幕和麦克风内容会共享给 OpenAI。"
+          }
+        }
+      }
+    },
+    "Starting the microphone…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在启动麦克风…"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
+          }
+        }
+      }
+    },
+    "Stay here until your six-digit code appears.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请停留在此页面，直到出现六位配对码。"
+          }
+        }
+      }
+    },
+    "Stay in Skydive while the session connects.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话连接期间，请停留在 Skydive。"
+          }
+        }
+      }
+    },
+    "Step %lld of 3": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 步，共 3 步"
+          }
+        }
+      }
+    },
+    "Stop session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止会话"
+          }
+        }
+      }
+    },
+    "Stop test": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止测试"
+          }
+        }
+      }
+    },
+    "Stopped for a request requiring confirmation.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求需要确认，会话已停止。"
+          }
+        }
+      }
+    },
+    "Swipe outside app area.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑动超出 App 区域。"
+          }
+        }
+      }
+    },
+    "Talk to your iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用语音操控 iPhone"
+          }
+        }
+      }
+    },
+    "Tap Allow so Skydive can find this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点“允许”，让 Skydive 找到这台 iPhone。"
+          }
+        }
+      }
+    },
+    "Tap General": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按 通用"
+          }
+        }
+      }
+    },
+    "Tap Pair with Skydive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点与 Skydive 配对"
+          }
+        }
+      }
+    },
+    "Tap Pair with Skydive, then enter this code.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点“与 Skydive 配对”，然后输入此配对码。"
+          }
+        }
+      }
+    },
+    "Tap to listen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按收听"
+          }
+        }
+      }
+    },
+    "Tap to listen. Skydive pauses while it reads.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按收听，朗读时会暂停聆听"
+          }
+        }
+      }
+    },
+    "Tap to return to Skydive and finish setup.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按返回 Skydive，完成设置。"
+          }
+        }
+      }
+    },
+    "Tap to return to Skydive and restart pairing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按返回 Skydive，重新开始配对。"
+          }
+        }
+      }
+    },
+    "Tap to start, then say it": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按开始会话，然后说出来"
+          }
+        }
+      }
+    },
+    "Tap to start, then say what you need": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按开始，说出你想做的事"
+          }
+        }
+      }
+    },
+    "Tap to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按停止"
+          }
+        }
+      }
+    },
+    "Tap to try again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按重试"
+          }
+        }
+      }
+    },
+    "Test microphone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试麦克风"
+          }
+        }
+      }
+    },
+    "Test phone control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试手机控制"
+          }
+        }
+      }
+    },
+    "Test stopped.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试已停止。"
+          }
+        }
+      }
+    },
+    "Tests screen capture on this iPhone using the local VPN. No ChatGPT session starts.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过本地 VPN 测试这台 iPhone 的屏幕截取，不会启动 ChatGPT 会话。"
+          }
+        }
+      }
+    },
+    "The action wasn’t completed. Finish it yourself, then start another session.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一步没有完成。请自己操作，再开始新会话。"
+          }
+        }
+      }
+    },
+    "The iPhone returned silence.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 未收到任何声音。"
+          }
+        }
+      }
+    },
+    "The last 20 runs stay on this iPhone. Reports contain timing and action categories, never screenshots, audio, typed text or replies.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 会保留最近 20 次会话。报告只包含时间和操作类别，绝不包含截图、音频、输入的文字或回复。"
+          }
+        }
+      }
+    },
+    "The latest 30 replies stay on this iPhone until you delete them or sign out.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 30 条回复会保留在这台 iPhone 上，直到你删除或退出登录。"
+          }
+        }
+      }
+    },
+    "The microphone didn’t start.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风未启动。"
+          }
+        }
+      }
+    },
+    "The microphone stopped sending audio. Start a new session to retry.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风停止发送音频。请开始新会话重试。"
+          }
+        }
+      }
+    },
+    "The service returned an error. Check the last action before starting again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务返回错误。重新开始前，请检查上一步操作。"
+          }
+        }
+      }
+    },
+    "Three actions reached. Check the result.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已达到三次操作上限，请检查结果。"
+          }
+        }
+      }
+    },
+    "Time after last input": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最后一次输入后的时长"
+          }
+        }
+      }
+    },
+    "Time sharing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享时长"
+          }
+        }
+      }
+    },
+    "Timeline · newest first": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间线 · 最新在前"
+          }
+        }
+      }
+    },
+    "Touch controls ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控已就绪"
+          }
+        }
+      }
+    },
+    "Touch interrupted.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控已中断。"
+          }
+        }
+      }
+    },
+    "Touch unavailable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控不可用。"
+          }
+        }
+      }
+    },
+    "Try saying": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试试这样说"
+          }
+        }
+      }
+    },
+    "Try Voice Memos with Skydive closed. If that’s silent too, restart your iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请关闭 Skydive，用“语音备忘录”试录一段。如果同样没有声音，请重新启动 iPhone。"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        }
+      }
+    },
+    "Turn on Developer Mode in Settings under Privacy & Security.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在系统设置的“隐私与安全性”中打开“开发者模式”。"
+          }
+        }
+      }
+    },
+    "Turn on Local Network for Skydive, then come back and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请为 Skydive 打开“本地网络”，然后返回重试。"
+          }
+        }
+      }
+    },
+    "Turn on Wi-Fi and allow Local Network in Skydive’s settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开 Wi-Fi，并在 Skydive 的系统设置中允许“本地网络”。"
+          }
+        }
+      }
+    },
+    "Type Hello": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 Hello"
+          }
+        }
+      }
+    },
+    "Type or dictate a command": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入或听写指令"
+          }
+        }
+      }
+    },
+    "Unlock this iPhone and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请解锁这台 iPhone 后重试。"
+          }
+        }
+      }
+    },
+    "Unlock your iPhone and keep the screen on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请解锁 iPhone 并保持屏幕常亮。"
+          }
+        }
+      }
+    },
+    "Unlock your iPhone and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请解锁 iPhone 后重试。"
+          }
+        }
+      }
+    },
+    "Unlock your phone to save your sign-in.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请解锁手机以保存登录信息。"
+          }
+        }
+      }
+    },
+    "Unmute and resume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消静音并继续"
+          }
+        }
+      }
+    },
+    "Unmute and test": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消静音并测试"
+          }
+        }
+      }
+    },
+    "Unsupported control request": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持的控制请求"
+          }
+        }
+      }
+    },
+    "Up to 3 actions. Each step sends your command and a full screenshot to OpenAI. API charges apply. Use only non-sensitive test screens. Taps can miss.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最多 3 次操作。每一步都会把指令和完整截图发送给 OpenAI，并产生 API 费用。请仅在不含敏感信息的测试屏幕上使用。轻点可能会偏离目标。"
+          }
+        }
+      }
+    },
+    "Usage & history": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用量与历史记录"
+          }
+        }
+      }
+    },
+    "Use CarPlay control only when parked, or as a passenger.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请仅在停车时或由乘客使用 CarPlay 控制。"
+          }
+        }
+      }
+    },
+    "Use my alarm shortcut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用我的闹钟快捷指令"
+          }
+        }
+      }
+    },
+    "Use visual navigation.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请使用视觉导航。"
+          }
+        }
+      }
+    },
+    "Use your voice to navigate apps.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用语音操作各个 App。"
+          }
+        }
+      }
+    },
+    "VPN configuration": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 配置"
+          }
+        }
+      }
+    },
+    "Video packets sent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已发送视频包"
+          }
+        }
+      }
+    },
+    "Vision stopped. Check the connection or try a simpler task.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视觉模式已停止。请检查连接，或尝试更简单的任务。"
+          }
+        }
+      }
+    },
+    "Voice assistant ended the call.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音助手结束了通话。"
+          }
+        }
+      }
+    },
+    "Wait commands": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待指令"
+          }
+        }
+      }
+    },
+    "Wait for the check to finish.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请等待检查完成。"
+          }
+        }
+      }
+    },
+    "Waiting for CarPlay": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待 CarPlay"
+          }
+        }
+      }
+    },
+    "Waiting for a command based on the new screen.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待基于新画面的指令。"
+          }
+        }
+      }
+    },
+    "Waiting for frames": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待画面"
+          }
+        }
+      }
+    },
+    "Waiting for the screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待屏幕"
+          }
+        }
+      }
+    },
+    "Waiting for the screen to settle.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待屏幕稳定。"
+          }
+        }
+      }
+    },
+    "Waiting for touch control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待触控"
+          }
+        }
+      }
+    },
+    "WebRTC could not start.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WebRTC 无法启动。"
+          }
+        }
+      }
+    },
+    "WebRTC signal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WebRTC 信号"
+          }
+        }
+      }
+    },
+    "Weekly": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每周"
+          }
+        }
+      }
+    },
+    "What should I do?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要我做什么？"
+          }
+        }
+      }
+    },
+    "What would you like to do?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你想做什么？"
+          }
+        }
+      }
+    },
+    "When you tap Start or run the Start Skydive shortcut, your screen and microphone, including visible notifications, will stream to OpenAI. Sharing continues when you return here until you tap Pause or Stop.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点“开始会话”或运行“启动 Skydive”快捷指令后，屏幕（包括可见的通知）和麦克风内容会实时传输给 OpenAI。回到这里后仍会继续共享，直到你轻点“暂停”或“停止会话”。"
+          }
+        }
+      }
+    },
+    "Which iPhone is this?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是哪台 iPhone？"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在操作"
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是"
+          }
+        }
+      }
+    },
+    "Your code follows you in the Dynamic Island, if this iPhone has one. Only enter it on this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换到系统设置后，灵动岛会继续显示配对码（需机型支持）。请只在这台 iPhone 上输入。"
+          }
+        }
+      }
+    },
+    "Your iPhone is connected. Screen sharing with OpenAI starts only when you start a live session.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 已连接。只有在你开始实时会话后，才会与 OpenAI 共享屏幕。"
+          }
+        }
+      }
+    },
+    "Your pairing code": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的配对码"
+          }
+        }
+      }
+    },
+    "Your screen and microphone are off.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕和麦克风共享已关闭。"
+          }
+        }
+      }
+    },
+    "Your screen wasn’t sending. Start a new session to retry.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕画面未能发送。请开始新会话重试。"
+          }
+        }
+      }
+    },
+    "Your sign-in expired. Connect ChatGPT again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录已过期，请重新连接 ChatGPT。"
+          }
+        }
+      }
+    },
+    "Your text is typed, but I couldn’t restore what you copied earlier.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字已输入，但没能恢复你之前复制的内容。"
+          }
+        }
+      }
+    },
+    "You’ll make a quick visit to Settings. Read the steps first so you know where to go.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接下来需要前往系统设置，请先看完以下步骤。"
+          }
+        }
+      }
+    },
+    "You’re all set": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置完成"
+          }
+        }
+      }
+    },
+    "iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
+          }
+        }
+      }
+    },
+    "report.end.channelClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "channelClosed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通道关闭"
+          }
+        }
+      }
+    },
+    "report.end.confirmation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "confirmation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要确认"
+          }
+        }
+      }
+    },
+    "report.end.connectionFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connectionFailed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接失败"
+          }
+        }
+      }
+    },
+    "report.end.hangup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hangup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助手挂断"
+          }
+        }
+      }
+    },
+    "report.end.invalidEvent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalidEvent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事件无效"
+          }
+        }
+      }
+    },
+    "report.end.phoneDisconnected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "phoneDisconnected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机断开"
+          }
+        }
+      }
+    },
+    "report.end.replyFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "replyFailed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认发送失败"
+          }
+        }
+      }
+    },
+    "report.end.safetyBlocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "safetyBlocked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全检查阻止"
+          }
+        }
+      }
+    },
+    "report.end.serviceEnded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "serviceEnded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务结束会话"
+          }
+        }
+      }
+    },
+    "report.end.serviceError": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "serviceError"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务错误"
+          }
+        }
+      }
+    },
+    "report.end.setupInterrupted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setupInterrupted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置中断"
+          }
+        }
+      }
+    },
+    "report.end.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stopped"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止"
+          }
+        }
+      }
+    },
+    "report.kind.click": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点"
+          }
+        }
+      }
+    },
+    "report.kind.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认"
+          }
+        }
+      }
+    },
+    "report.kind.drag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动"
+          }
+        }
+      }
+    },
+    "report.kind.feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反馈"
+          }
+        }
+      }
+    },
+    "report.kind.hangup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挂断"
+          }
+        }
+      }
+    },
+    "report.kind.hold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住"
+          }
+        }
+      }
+    },
+    "report.kind.home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主屏幕"
+          }
+        }
+      }
+    },
+    "report.kind.hotkey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotkey"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键"
+          }
+        }
+      }
+    },
+    "report.kind.inspect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看"
+          }
+        }
+      }
+    },
+    "report.kind.launch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动 App"
+          }
+        }
+      }
+    },
+    "report.kind.move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动"
+          }
+        }
+      }
+    },
+    "report.kind.press": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按键"
+          }
+        }
+      }
+    },
+    "report.kind.release": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松开"
+          }
+        }
+      }
+    },
+    "report.kind.scroll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滚动"
+          }
+        }
+      }
+    },
+    "report.kind.shortcut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcut"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷指令"
+          }
+        }
+      }
+    },
+    "report.kind.sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待"
+          }
+        }
+      }
+    },
+    "report.kind.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入文字"
+          }
+        }
+      }
+    },
+    "report.kind.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知"
+          }
+        }
+      }
+    },
+    "report.kind.wait": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待"
+          }
+        }
+      }
+    },
+    "report.notice.cleared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleared"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清除"
+          }
+        }
+      }
+    },
+    "report.notice.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "report.notice.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "求助"
+          }
+        }
+      }
+    },
+    "report.notice.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进度"
+          }
+        }
+      }
+    },
+    "report.notice.reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reply"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回复"
+          }
+        }
+      }
+    },
+    "report.result.accepted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "accepted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已接受"
+          }
+        }
+      }
+    },
+    "report.result.contextChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "contextChanged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "环境已变化"
+          }
+        }
+      }
+    },
+    "report.result.controlChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "controlChanged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制已变化"
+          }
+        }
+      }
+    },
+    "report.result.deliveryFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deliveryFailed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行失败"
+          }
+        }
+      }
+    },
+    "report.result.ended": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ended"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已结束"
+          }
+        }
+      }
+    },
+    "report.result.frameTimeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "frameTimeout"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面超时"
+          }
+        }
+      }
+    },
+    "report.result.inputUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inputUnavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入不可用"
+          }
+        }
+      }
+    },
+    "report.result.invalidAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalidAction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作无效"
+          }
+        }
+      }
+    },
+    "report.result.oldView": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oldView"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面已过期"
+          }
+        }
+      }
+    },
+    "report.result.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paused"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停"
+          }
+        }
+      }
+    },
+    "report.result.processed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "processed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已处理"
+          }
+        }
+      }
+    },
+    "report.result.safetyCheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "safetyCheck"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全检查中"
+          }
+        }
+      }
+    },
+    "report.result.screenChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "screenChanged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕已变化"
+          }
+        }
+      }
+    },
+    "report.result.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unreadable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取"
+          }
+        }
+      }
+    },
+    "report.result.unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unsupported"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持"
+          }
+        }
+      }
+    },
+    "report.runner.completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        }
+      }
+    },
+    "report.runner.deciding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deciding"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "决策中"
+          }
+        }
+      }
+    },
+    "report.runner.delivering": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivering"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行中"
+          }
+        }
+      }
+    },
+    "report.runner.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空闲"
+          }
+        }
+      }
+    },
+    "report.runner.observing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "观察中"
+          }
+        }
+      }
+    },
+    "report.runner.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止"
+          }
+        }
+      }
+    },
+    "report.runner.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待中"
+          }
+        }
+      }
+    },
+    "report.scroll.fineDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fineDown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小幅向下"
+          }
+        }
+      }
+    },
+    "report.scroll.fineUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fineUp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小幅向上"
+          }
+        }
+      }
+    },
+    "report.scroll.horizontal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "horizontal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横向"
+          }
+        }
+      }
+    },
+    "report.scroll.largeDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "largeDown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大幅向下"
+          }
+        }
+      }
+    },
+    "report.scroll.largeUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "largeUp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大幅向上"
+          }
+        }
+      }
+    },
+    "report.scroll.normalDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "normalDown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下"
+          }
+        }
+      }
+    },
+    "report.scroll.normalUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "normalUp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向上"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始"
+          }
+        }
+      }
+    },
+    "Start on CarPlay": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 CarPlay 上开始"
+          }
+        }
+      }
+    },
+    "Start Skydive on CarPlay": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 CarPlay 上启动 Skydive"
+          }
+        }
+      }
+    },
+    "Start controlling CarPlay by voice.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用语音操作 CarPlay。"
+          }
+        }
+      }
+    },
+    "Open Skydive and start sharing your CarPlay screen and microphone with OpenAI using your sharing preferences.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Skydive，并按你的共享设置开始向 OpenAI 共享 CarPlay 屏幕和麦克风。"
+          }
+        }
+      }
+    },
+    "Finish setup in Skydive on your iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在 iPhone 上的 Skydive 里完成设置。"
+          }
+        }
+      }
+    },
+    "Check Skydive on your iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 iPhone 上查看 Skydive"
+          }
+        }
+      }
+    },
+    "“Navigate to the nearest gas station”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“导航到最近的加油站”"
+          }
+        }
+      }
+    },
+    "“Open Maps and show the whole route”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“打开地图，显示完整路线”"
+          }
+        }
+      }
+    },
+    "“Play some relaxing music”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“放点轻松的音乐”"
+          }
+        }
+      }
+    },
+    "“Skip this song”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“切到下一首”"
+          }
+        }
+      }
+    },
+    "“Take a screenshot”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“截个屏”"
+          }
+        }
+      }
+    },
+    "Your iPhone stopped sharing its screen. Close large apps, then start again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 停止了画面共享。请关闭占内存的大型 App，然后重新开始。"
+          }
+        }
+      }
+    },
+    "report.end.screenStopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "screenStopped"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面中断"
+          }
+        }
+      }
+    },
+    "OpenAI is limiting voice sessions. Try again later.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 限制了语音会话。请稍后再试。"
+          }
+        }
+      }
+    },
+    "OpenAI is limiting voice sessions. Try again later. It said: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 限制了语音会话，请稍后再试。OpenAI 的说明：%@"
+          }
+        }
+      }
+    },
+    "Smooth screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流畅画面"
+          }
+        }
+      }
+    },
+    "iOS asks to record the screen each time.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次开始时 iOS 会询问是否录屏。"
+          }
+        }
+      }
+    },
+    "Turn on smooth screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启流畅画面"
+          }
+        }
+      }
+    },
+    "Frames from screen recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自录屏的画面"
+          }
+        }
+      }
+    },
+    "Asked the assistant to keep going.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已提醒助手继续。"
+          }
+        }
+      }
+    },
+    "Keep going on long tasks": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长任务自动继续"
+          }
+        }
+      }
+    },
+    "If the assistant goes quiet in the middle of a long task, such as a game, Skydive asks it to go on. This uses more of your account limits. Changes apply from the next session. iPhone screen only.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玩游戏这类长任务做到一半停住时，Skydive 会提醒助手继续。这会消耗更多账户额度。更改从下次会话开始生效，仅用于 iPhone 屏幕。"
+          }
+        }
+      }
+    },
+    "Look at the screen and make the next move.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看一下屏幕，接着走下一步。"
+          }
+        }
+      }
+    },
+    "Don’t stop. Keep going.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "别停，继续往下做。"
+          }
+        }
+      }
+    },
+    "Think longer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多想一会儿"
+          }
+        }
+      }
+    },
+    "For games and other tasks that need more thought. Every step takes longer and may use more of your account limits. Changes apply from the next session. iPhone screen only.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适合棋牌等需要多思考的任务。每一步会更慢，也可能消耗更多账户额度。更改从下次会话开始生效，仅用于 iPhone 屏幕。"
+          }
+        }
+      }
+    },
+    "No response. Tell it to continue.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助手没反应，请说“继续”。"
+          }
+        }
+      }
+    },
+    "Stopped. No more reminders.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止，不再提醒。"
+          }
+        }
+      }
+    },
+    "Continue. Keep going with the task.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续，接着做刚才的任务。"
+          }
+        }
+      }
+    },
+    "Turn off cellular data for a moment": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请暂时关闭蜂窝数据"
+          }
+        }
+      }
+    },
+    "iPhone connected. Turn cellular data on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机已连接，请打开蜂窝数据"
+          }
+        }
+      }
+    },
+    "Waiting for you": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等你操作"
+          }
+        }
+      }
+    },
+    "iOS blocks phone control while the VPN uses cellular. Turn off cellular data, start again, then turn it on once connected.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 走蜂窝时，iOS 不允许建立手机控制。请关闭蜂窝数据后重新开始，连上后再打开。"
+          }
+        }
+      }
+    },
+    "Go to the Home Screen and reopen Skydive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请回到主屏幕，重新打开 Skydive"
+          }
+        }
+      }
+    },
+    "Open Shortcuts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开快捷指令"
+          }
+        }
+      }
+    },
+    "Check if Cellular Must Be Off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查是否要关闭蜂窝"
+          }
+        }
+      }
+    },
+    "Waits up to 25 seconds for you to start a session. The result is true if cellular data must be turned off for Skydive to connect.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最多等 25 秒，直到你开始会话。如果必须关闭蜂窝数据 Skydive 才能连接，结果为真。"
+          }
+        }
+      }
+    },
+    "Wait Until Phone Is Connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待手机连接完成"
+          }
+        }
+      }
+    },
+    "Waits up to 25 seconds until Skydive controls this phone. Turn cellular data on after this action.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最多等 25 秒，直到 Skydive 能控制这台手机。请在此操作之后打开蜂窝数据。"
+          }
+        }
+      }
+    },
+    "Start when opened on CarPlay": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 CarPlay 上打开时自动开始"
+          }
+        }
+      }
+    },
+    "Opening Skydive on CarPlay then shares the car’s screen and microphone with OpenAI right away.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启后，在 CarPlay 上打开 Skydive 会立即与 OpenAI 共享车机屏幕和麦克风。"
+          }
+        }
+      }
+    },
+    "Couldn’t reach OpenAI. The network may be weak. Try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不上 OpenAI，网络可能不稳定。请重试。"
+          }
+        }
+      }
+    },
+    "The iPhone connection was lost. Reopen Skydive, then tap Start.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机连接断了。请重新打开 Skydive，再点开始。"
+          }
+        }
+      }
+    },
+    "Your VPN app is off. Turn it on, then tap Start again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 没打开（例如小火箭）。打开后再点开始。"
+          }
+        }
+      }
+    },
+    "iPhone connected, but OpenAI can’t be reached. Check your VPN": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机已连接，但连不上 OpenAI，请检查 VPN"
+          }
+        }
+      }
+    },
+    "Start in the car": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在车上启动"
+          }
+        }
+      }
+    },
+    "Set up once": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只需设置一次"
+          }
+        }
+      }
+    },
+    "1. In Shortcuts, create a shortcut called “Skydive in the Car”.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 在“快捷指令”里新建一个快捷指令，命名为“Skydive in the Car”。"
+          }
+        }
+      }
+    },
+    "2. Add these actions in this order:": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 按顺序加入这些操作："
+          }
+        }
+      }
+    },
+    "If the result is true": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果结果为真"
+          }
+        }
+      }
+    },
+    "Turn Cellular Data off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭蜂窝数据"
+          }
+        }
+      }
+    },
+    "Turn Cellular Data on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开蜂窝数据"
+          }
+        }
+      }
+    },
+    "End If": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束如果"
+          }
+        }
+      }
+    },
+    "3. Add an automation for when Skydive is opened, set to run immediately.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 新建自动化：打开 Skydive 时，立即运行。"
+          }
+        }
+      }
+    },
+    "4. Choose “Skydive in the Car” as the shortcut to run.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. 选择运行“Skydive in the Car”。"
+          }
+        }
+      }
+    },
+    "iOS blocks phone control while the VPN uses cellular, as it often does in a car. The automation turns cellular data off while Skydive connects, then back on. It runs in the background. The actions in bold are under Skydive in Shortcuts.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 走蜂窝时，iOS 不允许建立手机控制，车上经常如此。自动化会在 Skydive 连接时暂时关闭蜂窝数据，连上后再打开，全程在后台运行。粗体的操作可以在“快捷指令”的 Skydive 里找到。"
+          }
+        }
+      }
+    },
+    "The automation is working.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动化已生效。"
+          }
+        }
+      }
+    },
+    "Lock your iPhone, then reopen Skydive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请锁定手机，再重新打开 Skydive"
+          }
+        }
+      }
+    },
+    "An independent, unofficial client. Not affiliated with OpenAI or Apple.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独立开发的非官方客户端，与 OpenAI 和 Apple 没有关联。"
+          }
+        }
+      }
+    },
+    "report.kind.appSwitcher": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多任务手势"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

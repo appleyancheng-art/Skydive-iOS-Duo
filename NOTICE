@@ -32,3 +32,16 @@ Live Activity artwork used by the personal build 80. See THIRD_PARTY_NOTICES.md.
 Build 82 · Personal edition with original artwork.
 Restores direct keyboard entry for short printable ASCII queries. Separates the
 Command and V events, and provides separate keyboard and Unicode checks.
+
+Build 83 · 2026-12-29 · by @做智能的姚老师
+Adapted selected session, audio, display, CarPlay, clipboard, interaction, localization
+and test code from MaoSource/skydive-voice-pilot, commit a42378a9379a3f0d433634bbea074e295a27453d
+(https://github.com/MaoSource/skydive-voice-pilot), Apache-2.0.
+Modified for Duo display selection, touch mapping, pane scrolling, clipboard verification,
+audio recovery, explicit approval modes and separate external/embedded loopback products.
+The original app icon and earlier Duo changes are retained. Third-party notices apply.
+
+Build 84 · 2026-12-29 · by @做智能的姚老师
+Restores Voice Pilot's Return-then-visible-Send message workflow on iPhone.
+Duo uses a single-use screen-coordinate tap after fresh video, separates
+clipboard restoration from typing and bounds retries to pre-dispatch rejection.

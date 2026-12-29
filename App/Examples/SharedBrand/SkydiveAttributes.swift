@@ -1,4 +1,5 @@
 import ActivityKit
+import Foundation
 
 struct SkydiveAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
@@ -19,15 +20,15 @@ struct SkydiveAttributes: ActivityAttributes {
 
         var title: String {
             switch self {
-            case .ready: "正在连接"
-            case .sharing: "正在聆听"
-            case .paused: "共享已暂停"
+            case .ready: String(localized:"Connecting")
+            case .sharing: String(localized:"Listening")
+            case .paused: String(localized:"Sharing paused")
             case .feedback(let note):
                 switch note.kind {
-                case .reply: "回复"
-                case .done: "完成"
-                case .progress: "正在处理"
-                case .help: "需要帮助"
+                case .reply: String(localized:"Reply")
+                case .done: String(localized:"Done")
+                case .progress: String(localized:"Working")
+                case .help: String(localized:"Needs help")
                 }
             }
         }
@@ -39,4 +40,12 @@ struct SkydiveAttributes: ActivityAttributes {
             }
         }
     }
+}
+
+/// Keeps the pairing code in view while the user enters it in Settings.
+struct PairingAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var paired = false
+    }
+    let code: String
 }

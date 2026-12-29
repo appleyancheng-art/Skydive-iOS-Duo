@@ -27,12 +27,15 @@ struct SessionNote: Codable, Hashable, Sendable {
         return result + "…"
     }
 
-    var needsAlert: Bool {
-        kind == .reply || kind == .help
-    }
+    // The assistant's own .done notes are never displayed. A local one, such as
+    // a saved screenshot, is the only sign that something happened.
+    var needsAlert: Bool { kind != .progress }
+
+    /// Confirmations hold no private text, so they stay readable.
+    var hidesPreview: Bool { kind == .reply || kind == .help }
 
     func islandPreview(hidden: Bool) -> SessionNote {
-        if hidden && needsAlert { return SessionNote(kind,"消息") ?? preview }
+        if hidden && hidesPreview { return SessionNote(kind,String(localized:"Message")) ?? preview }
         return preview
     }
 
@@ -52,6 +55,23 @@ struct SessionNote: Codable, Hashable, Sendable {
         return SessionNote(kind,text + "\n" + fragment.text) ?? self
     }
 
+    /// The service refused one request because too many came at once. Running
+    /// out of quota is different and doesn't clear up by waiting.
+    static func rateLimited(_ event: [String:Any]) -> Bool {
+        guard event["type"] as? String == "error" else { return false }
+        let detail = event["error"] as? [String:Any]
+        let codes = [detail?["code"],event["code"],detail?["type"],event["error"]].compactMap { $0 as? String }
+        guard !codes.contains("insufficient_quota"), !codes.contains("usage_limit_reached") else { return false }
+        return codes.contains("rate_limit_exceeded") || codes.contains("rate_limit_error")
+    }
+
+    /// The service's explanation, for the screen only. Never save it in a report.
+    static func serviceMessage(_ event: [String:Any]) -> String? {
+        let detail = event["error"] as? [String:Any]
+        let text = detail?["message"] as? String ?? event["message"] as? String
+        return SessionNote(.help,text).map(\.preview.text)
+    }
+
     static func ink(_ body: [String:Any]) -> SessionNote? {
         guard body["type"] as? String == "computer.ink" else { return nil }
         let ink = body["ink"] as? [String:Any] ?? body
@@ -60,7 +80,8 @@ struct SessionNote: Codable, Hashable, Sendable {
                   || tool.caseInsensitiveCompare("text") == .orderedSame else { return nil }
         guard let reply = SessionNote(.reply,(ink["text"] ?? body["text"]) as? String) else { return nil }
         for (prefix,kind) in [("[done]",Kind.done),("[help]",.help)] where reply.text.lowercased().hasPrefix(prefix) {
-            return SessionNote(kind,String(reply.text.dropFirst(prefix.count)))
+            // A bare [done] still says that a long task is over.
+            return SessionNote(kind,String(reply.text.dropFirst(prefix.count))) ?? (kind == .done ? SessionNote(.done,"Done") : nil)
         }
         return reply
     }
@@ -87,35 +108,39 @@ struct SavedReply: Identifiable, Codable, Hashable, Sendable {
 
 // Keep transient connection status separate from answers and saved history.
 enum ControlIssue: String, Codable, Sendable {
-    case screen, touch, orientation, safety, silent, muted, interrupted, disconnected, service, confirmation
+    case screen, touch, orientation, safety, silent, muted, interrupted, disconnected, service, confirmation, carPlay, blocked
 
     var title: String {
         switch self {
-        case .screen: "正在等待画面"
-        case .touch: "正在等待触摸控制"
-        case .orientation: "旋转你的 iPhone"
-        case .safety: "正在检查此操作"
-        case .silent: "未检测到声音"
-        case .muted: "已暂停 · 麦克风静音"
-        case .interrupted: "已暂停 · 音频中断"
-        case .disconnected: "手机已断开连接"
-        case .service: "连接已丢失"
-        case .confirmation: "需要确认"
+        case .screen: String(localized:"Waiting for the screen")
+        case .touch: String(localized:"Waiting for touch control")
+        case .orientation: String(localized:"Rotate your iPhone")
+        case .safety: String(localized:"Checking this action")
+        case .silent: String(localized:"No sound detected")
+        case .muted: String(localized:"Paused · Mic muted")
+        case .interrupted: String(localized:"Paused · Audio interrupted")
+        case .disconnected: String(localized:"Phone disconnected")
+        case .service: String(localized:"Connection lost")
+        case .confirmation: String(localized:"Confirmation needed")
+        case .carPlay: String(localized:"Waiting for CarPlay")
+        case .blocked: String(localized:"Blocked by OpenAI")
         }
     }
 
     var hint: String {
         switch self {
-        case .screen: "请解锁 iPhone 并保持屏幕开启。"
-        case .touch: "若控制未恢复，请在 Skydive 中重新连接。"
-        case .orientation: "请竖直握持 iPhone 以继续。"
-        case .safety: "请等待检查完成。"
-        case .silent: "请检查麦克风和音频输入。"
-        case .muted: "打开 Skydive 取消静音并继续。"
-        case .interrupted: "音频可用后在 Skydive 中继续。"
-        case .disconnected: "打开 Skydive 重新连接这台 iPhone。"
-        case .service: "请检查网络并开始新会话。"
-        case .confirmation: "继续前请在 iPhone 上查看该操作。"
+        case .screen: String(localized:"Unlock your iPhone and keep the screen on.")
+        case .touch: String(localized:"If control doesn’t return, reconnect in Skydive.")
+        case .orientation: String(localized:"Hold your iPhone upright to continue.")
+        case .safety: String(localized:"Wait for the check to finish.")
+        case .silent: String(localized:"Check your microphone and audio input.")
+        case .muted: String(localized:"Open Skydive to unmute and resume.")
+        case .interrupted: String(localized:"Resume in Skydive when your audio is available.")
+        case .disconnected: String(localized:"Open Skydive to reconnect this iPhone.")
+        case .service: String(localized:"Check your network and start another session.")
+        case .confirmation: String(localized:"Review the action on your iPhone before continuing.")
+        case .carPlay: String(localized:"Check that CarPlay is still connected.")
+        case .blocked: String(localized:"The action wasn’t completed. Finish it yourself, then start another session.")
         }
     }
 }

@@ -6,19 +6,31 @@ import Observation
 // from an old shortcut request or resume an explicitly paused session.
 @MainActor @Observable final class SkydiveLaunch {
     static let shared = SkydiveLaunch()
+    enum Target { case chosen, carPlay }
     private(set) var pending: Date?
+    private var car = false
 
-    func request() { pending = Date() }
-    func consume() -> Bool {
-        guard let pending else { return false }
+    func request(car: Bool = false) {
+        self.car = car; pending = Date()
+        startOnCarScreen()
+    }
+    /// With CarPlay connected, iOS may open Skydive there instead of on the iPhone.
+    func startOnCarScreen() {
+        let session = SkydiveSession.shared
+        guard car, pending != nil, session.carInFront, consume() != nil else { return }
+        session.startFromCar()
+    }
+    func consume() -> Target? {
+        guard let pending else { return nil }
         self.pending = nil
-        return (0...10).contains(-pending.timeIntervalSinceNow)
+        guard (0...10).contains(-pending.timeIntervalSinceNow) else { return nil }
+        return car ? .carPlay : .chosen
     }
 }
 
 struct StartSkydiveIntent: AppIntent {
-    static let title: LocalizedStringResource = "启动 Skydive"
-    static let description = IntentDescription("打开 Skydive，并按你的共享偏好开始与 OpenAI 共享屏幕和麦克风。")
+    static let title: LocalizedStringResource = "Start Skydive"
+    static let description = IntentDescription("Open Skydive and start sharing your screen and microphone with OpenAI using your sharing preferences.")
     static var supportedModes: IntentModes { .foreground(.immediate) }
     static var authenticationPolicy: IntentAuthenticationPolicy { .requiresLocalDeviceAuthentication }
 
@@ -31,8 +43,8 @@ struct StartSkydiveIntent: AppIntent {
 struct SkydiveShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: StartSkydiveIntent(), phrases: [
-            "启动 \(.applicationName)",
-            "在 \(.applicationName) 中开始会话"
-        ], shortTitle: "启动 Skydive", systemImageName: "waveform")
+            "Start \(.applicationName)",
+            "Start a session in \(.applicationName)"
+        ], shortTitle: "Start Skydive", systemImageName: "waveform")
     }
 }

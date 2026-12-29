@@ -37,16 +37,6 @@ def patch(path, changes):
         s = s.replace(before,after)
     p.write_text(s)
 # Match the CoreDevice API generation used by iOS 27 dual-display services.
-patch('Vendor/idevice/idevice/src/services/core_device/hid.rs', [
-    ('    touch: TouchState,','    touch: TouchState,\n    touch_surface: u64,'),
-    ('            touch: TouchState::default(),\n            keyboards: BTreeMap::new(),\n        })',
-     '            touch: TouchState::default(),\n            touch_surface: DIGITIZER_SURFACE_MAIN_TOUCHSCREEN,\n            keyboards: BTreeMap::new(),\n        })'),
-    ('            touch: TouchState::default(),\n            keyboards: BTreeMap::new(),\n        }',
-     '            touch: TouchState::default(),\n            touch_surface: DIGITIZER_SURFACE_MAIN_TOUCHSCREEN,\n            keyboards: BTreeMap::new(),\n        }'),
-    ('    /// Enumerate the device\'s currently-registered HID surfaces.',
-     '    pub fn select_registered_touchscreen(&mut self, id:u64) { self.touch_surface=id; }\n\n    /// Enumerate the device\'s currently-registered HID surfaces.'),
-    ('            DIGITIZER_SURFACE_MAIN_TOUCHSCREEN,\n            build_touchscreen_report(',
-     '            self.touch_surface,\n            build_touchscreen_report(')])
 patch('Vendor/idevice/idevice/src/services/core_device/mod.rs', [
     ('const CORE_SERVICE_VERSION: &str = "443.18";', 'const CORE_SERVICE_VERSION: &str = "651.32";')])
 patch('Vendor/idevice/idevice/Cargo.toml', [
@@ -111,20 +101,24 @@ s=p.read_text().replace('python3 "$REPOSITORY_ROOT/BuildSupport/bootstrap_idevic
 p.write_text(s)
 PY
 python3 ../../Scripts/enable-quick-launch.py
-# Apply only to the disposable, already verified build copy.
-patch --batch --forward -F 0 -p1 < "$project_root/Patches/duo-capture.patch"
+for part in carplay clipboard multi-touch landscape capture-recovery screen-recording; do
+  python3 "../../Scripts/enable-$part.py"
+done
+patch --batch --forward -F 0 -p1 < "$project_root/Patches/duo-pipeline.patch"
 cp "$project_root/Patches/duo-live.rs" Rust/DeviceHubFFI/src/duo_live.rs
 cp "$project_root/Patches/active-panel.rs" Rust/DeviceHubFFI/src/active_panel.rs
-python3 ../../Scripts/enable-duo-text.py
 # Microphone compatibility. Reject a display-stream dependency in screenshot mode.
 python3 - <<'CHECK'
 from pathlib import Path
 src = Path("Rust/DeviceHubFFI/src")
 text = (src/"protocol.rs").read_text().split("async fn run_png_input_probe(",1)[1].split("fn png_input_command_allowed",1)[0]
-text += (src/"duo_live.rs").read_text() + (src/"active_panel.rs").read_text() + (src/"duo_text.rs").read_text() + (src/"duo_keyboard.rs").read_text()
+text += (src/"duo_live.rs").read_text() + (src/"active_panel.rs").read_text() + (src/"clipboard_paste.rs").read_text()
 for call in ("DisplayServiceClient", "start_media_stream(", "start_video_output(", "build_start_audio_parameters(", "LocalView::"):
     if call in text: raise SystemExit("Screenshot-mode microphone regression: "+call)
 print("Screenshot and input path verified: no interactive stream.")
 CHECK
+# Strip per-machine diagnostic source paths at compile time, including crates.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=/src --remap-path-prefix=$project_root=/src/duo --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/src/cargo"
+export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$HOME=/src"
 bash Scripts/build-protocol-xcframework.sh
 rsync -a Rust/Artifacts/DeviceHubFFI.xcframework/ ../devicehub/Rust/Artifacts/DeviceHubFFI.xcframework/

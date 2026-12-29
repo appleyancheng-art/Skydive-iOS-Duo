@@ -1,5 +1,5 @@
-import SwiftUI
 import CellUseRuntime
+import SwiftUI
 import SafariServices
 import UniformTypeIdentifiers
 
@@ -16,12 +16,24 @@ private struct ApprovalBrowser: UIViewControllerRepresentable {
     func updateUIViewController(_ controller:SFSafariViewController,context:Context) {}
 }
 
+extension Color {
+    /// Follows the system appearance, including while the app is open.
+    init(light:Color,dark:Color) {
+        self.init(uiColor:UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light) })
+    }
+}
+
 struct GlideHome: View {
-    @State private var model = ProbeModel()
-    @State private var account = GlideAccount()
-    @State private var live = GlideLive()
+    // Shared with CarPlay, which can start a session without this screen.
+    private let session = SkydiveSession.shared
+    private var model: ProbeModel { session.model }
+    private var account: GlideAccount { session.account }
+    private var live: GlideLive { session.live }
     @AppStorage("glide.connectedOnce") private var returning = false
-    @State private var reconnect: Task<Void,Never>?
+    @AppStorage("glide.carPlay") private var carPlay = false
+    // The CarPlay widget picks CarPlay for one session, not the saved choice.
+    @AppStorage(ScreenRecording.key) private var smoothScreen = false
+    @State private var carOnce = false
     private var canStart: Bool { returning || model.phoneReady }
     @State private var login: Task<Void,Never>?
     @State private var settings = false
@@ -32,140 +44,110 @@ struct GlideHome: View {
     @State private var copied = false
     @AppStorage("skydive.shareConsent.v2") private var shareConsent = false
     @State private var share = false
-    @State private var problem = ""
+    private var problem: String {
+        get { session.problem }
+        nonmutating set { session.problem = newValue }
+    }
     @State private var showReply = false
     @State private var inbox = ReplyInbox.shared
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric private var orbSize = 164.0
-    private let ink = Color(red:0.09,green:0.16,blue:0.26)
+    private let ink = Color(light:Color(red:0.09,green:0.16,blue:0.26),dark:Color(red:0.92,green:0.95,blue:1))
+    // Fills behind white text stay deep. Links and icons brighten on dark backgrounds.
     private let blue = Color(red:0.14,green:0.35,blue:0.88)
+    private let accent = Color(light:Color(red:0.14,green:0.35,blue:0.88),dark:Color(red:0.47,green:0.68,blue:1))
     private var title: String {
-        if reconnect != nil { return "正在准备…" }
+        if session.starting { return session.wait == nil ? String(localized:"Getting ready…") : String(localized:"Waiting for you") }
         if live.connected {
             if let issue = live.issue { return issue.title }
-            if live.paused { return "已暂停" }
-            if live.quietInput { return "未检测到声音" }
+            if live.paused { return String(localized:"Paused") }
+            if live.quietInput { return String(localized:"No sound detected") }
             if let note = live.note {
                 switch note.kind {
-                case .reply: return "回复"
-                case .done: return "完成"
-                case .help: return "需要帮助"
-                case .progress: return "正在处理"
+                case .reply: return String(localized:"Reply")
+                case .done: return String(localized:"Done")
+                case .help: return String(localized:"Needs help")
+                case .progress: return String(localized:"Working")
                 }
             }
-            return live.audioReady ? "正在聆听" : "正在连接…"
+            return live.audioReady ? String(localized:"Listening") : String(localized:"Connecting…")
         }
-        if live.active { return "正在连接…" }
-        if account.busy { return account.code.isEmpty ? "正在连接…" : "在 OpenAI 上批准" }
-        if !account.signedIn { return "与你的 iPhone 对话" }
-        return canStart ? "准备好开始了吗？" : "连接这台 iPhone"
+        if live.active { return String(localized:"Connecting…") }
+        if account.busy { return account.code.isEmpty ? String(localized:"Connecting…") : String(localized:"Approve on OpenAI") }
+        if !account.signedIn { return String(localized:"Talk to your iPhone") }
+        return canStart ? String(localized:"Ready to dive?") : String(localized:"Connect this iPhone")
     }
     private var subtitle: String {
-        if reconnect != nil { return "Skydive 连接时请保持 iPhone 竖直。" }
+        if session.starting { return session.wait?.title ?? String(localized:"Keep your iPhone upright while Skydive connects.") }
         if let issue = live.issue { return issue.hint }
         if live.active { return live.quietInput || live.paused ? live.message : live.note?.text ?? live.message }
         if account.busy {
-            if account.code.isEmpty { return "请完成 OpenAI 登录。" }
-            return copied ? "将验证码粘贴到 OpenAI 页面并批准，点「完成」返回。" : "一键复制验证码并打开 OpenAI。"
+            if account.code.isEmpty { return String(localized:"Finish signing in with OpenAI.") }
+            return copied ? String(localized:"Paste the code on OpenAI’s page and approve. Tap Done to return.") : String(localized:"Copy the code and open OpenAI in one tap.")
         }
-        if !account.signedIn { return "用语音在应用间导航。" }
-        return canStart ? "开始会话会将你的屏幕和麦克风共享给 OpenAI。" : "设置屏幕共享和触摸控制。"
+        if !account.signedIn { return String(localized:"Use your voice to navigate apps.") }
+        return canStart ? String(localized:"Starting a session shares your screen and microphone with OpenAI.") : String(localized:"Set up screen sharing and touch control.")
     }
     private var actionTitle: String {
-        if reconnect != nil { return "取消" }
-        if live.active { return "停止会话" }
-        if account.busy { return "取消登录" }
-        if !account.signedIn { return "连接 ChatGPT" }
-        return canStart ? "开始会话" : "设置手机控制"
+        if session.starting { return String(localized:"Cancel") }
+        if live.active { return String(localized:"Stop session") }
+        if account.busy { return String(localized:"Cancel sign-in") }
+        if !account.signedIn { return String(localized:"Connect ChatGPT") }
+        return canStart ? String(localized:"Start session") : String(localized:"Set up phone control")
     }
 
     private func handleShortcut() {
-        guard phase == .active, SkydiveLaunch.shared.consume() else { return }
-        guard !live.active, reconnect == nil, !account.busy, !setup, !authorize,
+        guard phase == .active, let target = SkydiveLaunch.shared.consume() else { return }
+        guard !live.active, !session.starting, !account.busy, !setup, !authorize,
               !share, !inbox.presented, page == nil else { return }
         if settings {
             settings = false
-            problem = "设置已关闭，准备好后点「开始会话」。"
+            problem = String(localized:"Settings closed. Tap Start session when you’re ready.")
             return
         }
         account.restoreIfNeeded()
-        beginSharing()
+        beginSharing(car:target == .carPlay)
     }
 
-    private func beginSharing() {
+    private func beginSharing(car: Bool = false) {
+        carOnce = car
         if !account.signedIn { usingCode = false; authorize = true }
         else if !canStart { setup = true }
         else if shareConsent { startSession() }
         else { share = true }
     }
 
-    private func startSession() {
-        guard reconnect == nil, !live.active, account.signedIn else { return }
-        problem = ""
-        let tap = ProcessInfo.processInfo.systemUptime
-        reconnect = Task { @MainActor in
-            defer { reconnect = nil }
-            do {
-                guard !Task.isCancelled else { return }
-                let meter = Task { await account.usage() }
-                do { try await model.restorePhone() }
-                catch { meter.cancel(); throw error }
-                guard !Task.isCancelled, phase == .active, !model.backgrounded, account.signedIn else {
-                    meter.cancel()
-                    if !model.closing { await model.stop() }
-                    return
-                }
-                live.start(model,account,meter:meter,tappedAt:tap)
-            } catch {
-                guard !Task.isCancelled else { return }
-                switch error as? GlideReconnectError {
-                case .pairing, .choose: setup = true
-                case .tunnel: problem = "Skydive 无法确认外部回环 VPN。请先开启小火箭/LocalDevVPN（10.7.0.1），再重试。"
-                case .network: problem = "请检查 Wi-Fi 和 Skydive 的本地网络权限，然后重试。"
-                case .geometry: problem = "屏幕方向或尺寸尚未稳定，请保持当前屏幕亮起并重试。"
-                case .blackScreen: problem = "捕获到全黑画面。请解锁目标屏幕，回到 Skydive 后重试。"
-                case .busy: problem = "手机控制正忙，请稍后重试。"
-                default:
-                    switch model.lastFailure {
-                    case .needsPairing, .corruptPairingRecord, .peerAuthenticationFailed:
-                        problem = "Skydive 无法验证配对。请打开「设置」→「手机控制」重新配对。"
-                    case .developerModeDisabled: problem = "请在「设置」→「隐私与安全性」中开启开发者模式。"
-                    case .deviceLocked: problem = "请解锁这台 iPhone 后重试。"
-                    default: problem = "Skydive 无法连接到这台 iPhone。请检查 Wi-Fi，点「开始」重试。"
-                    }
-                }
-            }
-        }
-    }
+    private func startSession() { session.start(car:carPlay || carOnce) }
 
     var body: some View {
         GeometryReader { geo in
             let compact = geo.size.height < 690 || textSize >= .xxLarge
             let content = VStack(spacing:0) {
-                HStack(spacing:7) { Image("SkydiveMark").resizable().frame(width:23,height:23); Text("Skydive") }.font(.title2.bold()).padding(.top,compact ? 16 : 26)
+                HStack(spacing:7) { Image("SkydiveMark").resizable().frame(width:23,height:23); Text(verbatim:"Skydive Duo").lineLimit(1).minimumScaleFactor(0.6) }
+                    .font(.title2.bold()).padding(.horizontal,52).padding(.top,compact ? 16 : 26)
                     .frame(maxWidth:.infinity)
                     .overlay(alignment:.topLeading) {
                         if account.signedIn {
                             Button { inbox.open() } label: {
                                 Image(systemName:"bubble.left.and.text.bubble.right").font(.title3).padding(12)
-                            }.accessibilityLabel("回复记录").padding(.top,14).disabled(reconnect != nil)
+                            }.accessibilityLabel("Replies").padding(.top,14).disabled(session.starting)
                         }
                     }
                     .overlay(alignment:.topTrailing) {
                         Button { settings = true } label: {
                             Image(systemName:"gearshape").font(.title3).padding(12)
-                        }.accessibilityLabel("设置")
-                        .padding(.top,14).disabled(live.active || account.busy || reconnect != nil)
+                        }.accessibilityLabel("Settings")
+                        .padding(.top,14).disabled(live.active || account.busy || session.starting)
                     }
                 Spacer(minLength:compact ? 12 : 30)
                 let d = min(orbSize,geo.size.width*0.46,geo.size.height*(compact ? 0.15 : 0.25))
                 SkydiveBloom(size:d,listening:live.streaming,
                              visible:!setup && !settings && page == nil && !share && !authorize)
-                    .scaleEffect(reduceMotion ? 1 : (live.streaming ? 1.055 : (live.active || reconnect != nil ? 0.96 : 1)))
+                    .scaleEffect(reduceMotion ? 1 : (live.streaming ? 1.055 : (live.active || session.starting ? 0.96 : 1)))
                     .animation(reduceMotion ? nil : .spring(duration:0.45,bounce:0.19),value:live.streaming)
-                    .animation(reduceMotion ? nil : .easeInOut(duration:0.22),value:live.active || reconnect != nil)
+                    .animation(reduceMotion ? nil : .easeInOut(duration:0.22),value:live.active || session.starting)
                 Text(title).font(.system(size:30,weight:.bold)).tracking(-0.9).padding(.top,compact ? 16 : 40)
                     .contentTransition(.opacity)
                     .animation(reduceMotion ? nil : .easeInOut(duration:0.2),value:title)
@@ -177,7 +159,7 @@ struct GlideHome: View {
                     .font(.body).lineSpacing(3).foregroundStyle(ink.opacity(0.73))
                     .frame(maxWidth:320).fixedSize(horizontal:false,vertical:true).padding(.top,12)
                 if live.note != nil && !live.quietInput {
-                    Button("阅读完整消息") {
+                    Button("Read full message") {
                         if let saved = inbox.items.first, saved.note == live.note { inbox.open(saved.id) }
                         else { showReply = true }
                     }
@@ -191,8 +173,8 @@ struct GlideHome: View {
                         copied = true
                         page = ApprovalPage(url:URL(string:"https://auth.openai.com/codex/device")!)
                     } label: {
-                        Label("复制验证码并打开 OpenAI",systemImage:"doc.on.doc")
-                    }.buttonStyle(.borderedProminent)
+                        Label("Copy code & open OpenAI",systemImage:"doc.on.doc")
+                    }.buttonStyle(.borderedProminent).tint(blue)
                 } else if account.busy {
                     ProgressView().padding(.top,16)
                 }
@@ -200,27 +182,45 @@ struct GlideHome: View {
                     Button {
                         if live.paused { live.resumeFromButton(model) } else { live.pause() }
                     } label: {
-                        Label(live.needsUnmute ? "取消静音并继续" : live.paused ? "继续" : "暂停",systemImage:live.paused ? "play.fill" : "pause.fill")
+                        Label(live.needsUnmute ? "Unmute and resume" : live.paused ? "Resume" : "Pause",systemImage:live.paused ? "play.fill" : "pause.fill")
                             .font(.subheadline.weight(.semibold)).padding(.horizontal,20).frame(minHeight:46)
-                            .background(.white.opacity(0.85),in:Capsule())
+                            .background(Color(light:.white.opacity(0.85),dark:.white.opacity(0.14)),in:Capsule())
                     }.buttonStyle(.plain).padding(.top,22)
                 }
-                if !live.active && !account.busy && reconnect == nil {
+                if !live.active && !account.busy && !session.starting {
                     if !problem.isEmpty { Text(problem).foregroundStyle(.red).padding(.top,16) }
                     else if !live.message.isEmpty && account.signedIn {
                         Text(live.message).font(.subheadline).foregroundStyle(.secondary).padding(.top,14)
                     }
                 }
                 Spacer(minLength:compact ? 16 : 40)
+                if !live.active && !account.busy && account.signedIn && canStart && !session.starting {
+                    Picker("Screen to control",selection:$carPlay) {
+                        Text("iPhone").tag(false)
+                        Text("CarPlay").tag(true)
+                    }.pickerStyle(.segmented).frame(maxWidth:240).padding(.bottom,18)
+                }
+                if ScreenRecording.shared.available && !carPlay && !live.active && !account.busy && account.signedIn && canStart && !session.starting {
+                    Toggle(isOn:$smoothScreen) {
+                        VStack(alignment:.leading,spacing:2) {
+                            Text("Smooth screen").font(.subheadline.weight(.medium))
+                            Text("iOS asks to record the screen each time.").font(.footnote).foregroundStyle(ink.opacity(0.67))
+                        }.multilineTextAlignment(.leading)
+                    }.frame(maxWidth:320).padding(.bottom,18)
+                }
+                if live.connected && !live.car && ScreenRecording.shared.available && !ScreenRecording.shared.on {
+                    Button("Turn on smooth screen",systemImage:"record.circle") { live.recordScreen() }
+                        .font(.subheadline.weight(.medium)).padding(.bottom,18)
+                }
                 Button {
-                    if let reconnect { reconnect.cancel() }
+                    if session.starting { session.cancelStart() }
                     else if live.active { live.stop() }
                     else if account.busy { login?.cancel() }
                     else { beginSharing() }
                 } label: {
                     HStack(spacing:10) {
                         if live.active { Image(systemName:"stop.fill") }
-                        else if reconnect == nil && !account.busy && account.signedIn && canStart {
+                        else if !session.starting && !account.busy && account.signedIn && canStart {
                             Image(systemName:"waveform").font(.title3.weight(.semibold))
                         }
                         Text(actionTitle).font(.headline)
@@ -240,14 +240,14 @@ struct GlideHome: View {
                 }.buttonStyle(.plain).frame(maxWidth:380)
                     .animation(reduceMotion ? nil : .easeInOut(duration:0.24),value:live.active)
                 if !account.busy && !account.signedIn {
-                    Button("改用验证码登录") { usingCode = true; authorize = true }
+                    Button("Sign in with a code instead") { usingCode = true; authorize = true }
                         .font(.subheadline).padding(.top,16)
                 }
                 if live.streaming {
-                    Label("正在与 OpenAI 共享屏幕和麦克风",systemImage:"dot.radiowaves.left.and.right")
+                    Label("Sharing screen and microphone with OpenAI",systemImage:"dot.radiowaves.left.and.right")
                         .font(.footnote).foregroundStyle(ink.opacity(0.75)).padding(.top,18)
-                } else if !live.active && account.signedIn && canStart && reconnect == nil {
-                    Text("可随时暂停或停止").font(.footnote).foregroundStyle(ink.opacity(0.67))
+                } else if !live.active && account.signedIn && canStart && !session.starting {
+                    Text(carPlay ? "Use CarPlay control only when parked, or as a passenger." : "Pause or stop anytime").font(.footnote).foregroundStyle(ink.opacity(0.67))
                         .padding(.top,18)
                 }
                 Color.clear.frame(height:compact ? 12 : 30).accessibilityHidden(true)
@@ -259,9 +259,11 @@ struct GlideHome: View {
                 content.frame(maxWidth:.infinity,maxHeight:.infinity)
             }
         }
-        .multilineTextAlignment(.center).foregroundStyle(ink).tint(blue)
-        .background(LinearGradient(colors:[Color(red:0.88,green:0.94,blue:1),Color(red:0.98,green:0.99,blue:1)],startPoint:.top,endPoint:.bottom).ignoresSafeArea())
-        .preferredColorScheme(.light)
+        .multilineTextAlignment(.center).foregroundStyle(ink).tint(accent)
+        .background(LinearGradient(colors:[
+            Color(light:Color(red:0.88,green:0.94,blue:1),dark:Color(red:0.06,green:0.11,blue:0.21)),
+            Color(light:Color(red:0.98,green:0.99,blue:1),dark:Color(red:0.02,green:0.03,blue:0.07))
+        ],startPoint:.top,endPoint:.bottom).ignoresSafeArea())
         .sensoryFeedback(.impact(weight:.light,intensity:0.75),trigger:live.connected) { was, now in !was && now }
         .sensoryFeedback(.impact(weight:.medium,intensity:0.85),trigger:live.connected) { was, now in was && !now }
         .onChange(of:live.note) { _, note in if note == nil { showReply = false } }
@@ -275,9 +277,9 @@ struct GlideHome: View {
                     Text(verbatim:live.note?.text ?? "").privacySensitive()
                         .frame(maxWidth:.infinity,alignment:.leading).padding()
                 }.navigationTitle("Skydive").navigationBarTitleDisplayMode(.inline)
-                    .toolbar { Button("完成") { showReply = false } }
+                    .toolbar { Button("Done") { showReply = false } }
                     .safeAreaInset(edge:.bottom) {
-                        Button("停止会话",role:.destructive) { live.stop() }.padding()
+                        Button("Stop session",role:.destructive) { live.stop() }.padding()
                     }
             }.presentationDetents([.medium,.large])
         }
@@ -290,6 +292,9 @@ struct GlideHome: View {
                 PhoneSetup(model:model)
             }
         }
+        .onChange(of:session.needsSetup,initial:true) { _, needed in
+            if needed { session.needsSetup = false; setup = true }
+        }
         .onChange(of:account.browserURL) { _, url in
             page = url.map { ApprovalPage(url:$0) }
         }
@@ -301,8 +306,8 @@ struct GlideHome: View {
         }) { browser in
             ApprovalBrowser(url:browser.url).ignoresSafeArea()
         }
-        .alert("连接 ChatGPT？",isPresented:$authorize) {
-            Button("继续") {
+        .alert("Connect ChatGPT?",isPresented:$authorize) {
+            Button("Continue") {
                 problem = ""
                 login = Task {
                     copied = false
@@ -313,21 +318,19 @@ struct GlideHome: View {
                     catch { if !Task.isCancelled { problem = error.localizedDescription } }
                 }
             }
-            Button("取消",role:.cancel) {}
+            Button("Cancel",role:.cancel) {}
         } message: {
-            Text("在 OpenAI 页面登录，你可能会看到 Codex 访问提示。本客户端为非官方应用，登录信息保存在本机钥匙串中，退出登录后删除。登录期间屏幕和麦克风保持关闭。")
+            Text("Sign in on OpenAI’s page. You may see Codex access. This client is unofficial and saves your sign-in in this iPhone’s Keychain until you sign out. Your screen and microphone stay off during sign-in.")
         }
-        .alert("共享屏幕和麦克风？",isPresented:$share) {
-            Button("开始聆听") { shareConsent = true; startSession() }
-            Button("取消",role:.cancel) {}
+        .alert("Share screen and microphone?",isPresented:$share) {
+            Button("Start listening") { shareConsent = true; startSession() }
+            Button("Cancel",role:.cancel) {}
         } message: {
-            Text("点「开始」或运行「启动 Skydive」快捷指令后，你的屏幕和麦克风（包括可见通知）将实时传给 OpenAI。回到本应用后共享仍会继续，直到你点「暂停」或「停止」。")
+            Text("When you tap Start or run the Start Skydive shortcut, your screen and microphone, including visible notifications, will stream to OpenAI. Sharing continues when you return here until you tap Pause or Stop.")
         }
         .onChange(of:SkydiveLaunch.shared.pending,initial:true) { _,_ in handleShortcut() }
-        .onChange(of:phase) { _, phase in
-            if phase == .background { reconnect?.cancel(); live.background(true) }
-            if phase == .active { account.restoreIfNeeded(); live.background(false) }
-            model.sceneChanged(isBackground:phase == .background, streamingAudio:live.streaming)
+        .onChange(of:phase,initial:true) { _, phase in
+            session.phoneChanged(phase)
             if phase == .active { handleShortcut() }
         }
     }
@@ -340,8 +343,15 @@ private struct SkydiveSettings: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("skydive.shareConsent.v2") private var consent = false
     @AppStorage("launch.disabled") private var launchDisabled = false
+    @AppStorage(KeepGoing.key) private var keepGoing = false
+    @AppStorage(ThinkLonger.key) private var thinkLonger = false
+    @AppStorage(ActionApproval.key) private var approval = ActionApproval.confirm.rawValue
+    @State private var confirmFullAccess = false
     @AppStorage("launch.alarmRoutine") private var alarmRoutine = false
     @AppStorage(AppSwitcherGesture.preference) private var switcherEnabled = false
+    #if DUO_EMBEDDED
+    @AppStorage("duo.enableEmbedded") private var localTunnel = false
+    #endif
     @State private var checkingPhone = false
     @State private var tapTest = false
     @State private var scrollTest = false
@@ -382,40 +392,88 @@ private struct SkydiveSettings: View {
             Form {
                 Section {
                     Button { destination = .phone } label: {
-                        Label("手机控制",systemImage:"iphone")
+                        Label("Phone control",systemImage:"iphone")
                     }
                     NavigationLink {
                         Form {
-                            Section("设置操作按钮") {
-                                Text("1. 打开 iPhone「设置」，选择「操作按钮」。")
-                                Text("2. 滑动到「快捷指令」，点「选取快捷指令」。")
-                                Text("3. 搜索「启动 Skydive」并选择它。")
+                            Section("Set up the Action Button") {
+                                Text("1. Open iPhone Settings and choose Action Button.")
+                                Text("2. Swipe to Shortcut, then tap Choose a Shortcut.")
+                                Text("3. Search for Start Skydive and select it.")
                             }
                             Section {
-                                Text("长按操作按钮打开 Skydive；如有提示，请解锁 iPhone。")
-                                Text("设置完成后，此操作会开始与 OpenAI 共享屏幕和麦克风；你的共享确认设置仍然有效。")
+                                Text("Press and hold the Action Button to open Skydive. Unlock your iPhone if asked.")
+                                Text("Once set up, this starts sharing your screen and microphone with OpenAI. Your sharing confirmation setting still applies.")
                             }
-                        }.navigationTitle("操作按钮")
+                        }.navigationTitle("Action Button")
                     } label: {
-                        Label("操作按钮",systemImage:"button.vertical.left.press")
+                        Label("Action Button",systemImage:"button.vertical.left.press")
+                    }
+                    NavigationLink { CarGuide() } label: {
+                        Label("Start in the car",systemImage:"car")
                     }
                     NavigationLink { MicrophoneCheck() } label: {
-                        Label("测试麦克风",systemImage:"mic")
+                        Label("Test microphone",systemImage:"mic")
                     }
                     Button { destination = .usage } label: {
-                        Label("用量与历史记录",systemImage:"chart.bar")
+                        Label("Usage & history",systemImage:"chart.bar")
                     }
                 }
                 Section {
-                    Toggle("直接打开应用",isOn:Binding(get:{ !launchDisabled },set:{ launchDisabled = !$0 }))
-                    if !launchDisabled { Toggle("使用我的闹钟快捷指令",isOn:$alarmRoutine) }
+                    ForEach(ActionApproval.allCases,id:\.self) { mode in
+                        let chosen = ActionApproval(stored:approval) == mode
+                        Button {
+                            if mode == .full && !chosen { confirmFullAccess = true } else { approval = mode.rawValue }
+                        } label: {
+                            HStack {
+                                VStack(alignment:.leading,spacing:2) {
+                                    Text(mode.title).foregroundStyle(mode == .full ? Color.orange : .primary)
+                                    Text(mode.summary).font(.footnote).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if chosen { Image(systemName:"checkmark").foregroundStyle(.tint) }
+                            }.contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(chosen ? .isSelected : [])
+                    }
+                } header: {
+                    Text("操作批准")
+                } footer: {
+                    Text("Applies to iPhone and CarPlay from the next session. Payments, passwords and verification codes always stay with you. The assistant follows these rules but can make mistakes, so keep an eye on it.")
+                }
+                .confirmationDialog("Allow full access?",isPresented:$confirmFullAccess,titleVisibility:.visible) {
+                    Button("Allow full access",role:.destructive) { approval = ActionApproval.full.rawValue }
+                } message: {
+                    Text("Skydive will send, call, post, delete and change settings without asking you first. A misheard request may not be reversible.")
+                }
+                Section {
+                    Toggle("Keep going on long tasks",isOn:$keepGoing)
+                } footer: {
+                    Text("If the assistant goes quiet in the middle of a long task, such as a game, Skydive asks it to go on. This uses more of your account limits. Changes apply from the next session. iPhone screen only.")
+                }
+                Section {
+                    Toggle("Think longer",isOn:$thinkLonger)
+                } footer: {
+                    Text("For games and other tasks that need more thought. Every step takes longer and may use more of your account limits. Changes apply from the next session. iPhone screen only.")
+                }
+                Section {
+                    Toggle("Open apps directly",isOn:Binding(get:{ !launchDisabled },set:{ launchDisabled = !$0 }))
+                    if !launchDisabled { Toggle("Use my alarm shortcut",isOn:$alarmRoutine) }
                 } footer: {
                     if alarmRoutine && !launchDisabled {
-                        Text("说「运行我的闹钟快捷指令」即可在每个会话中运行一次已保存的 Skydive Alarms 快捷指令。仅在你信任其操作时启用。")
+                        Text("Say “Run my alarm shortcut” to run your saved Skydive Alarms shortcut once per session. Only enable this if you trust its actions.")
                     } else if !launchDisabled {
-                        Text("时钟、Spotify 和地图可无需搜索直接打开。可选的闹钟流程需要一个名为 Skydive Alarms 的可信快捷指令。")
+                        Text("Clock, Spotify and Maps can open without Search. The optional alarm routine requires a trusted shortcut named Skydive Alarms.")
                     }
                 }
+                #if DUO_EMBEDDED
+                Section {
+                    Toggle("允许使用内置 VPN",isOn:$localTunnel)
+                } footer: {
+                    Text("已有外部回环时优先使用它。没有回环时，内置 VPN 会申请替换当前连接。需签名团队拥有网络扩展权限。")
+                }
+                #endif
                 Section {
                     Toggle("多任务后台（实验）",isOn:$switcherEnabled)
                 } footer: {
@@ -423,17 +481,18 @@ private struct SkydiveSettings: View {
                 }
                 Section {
                     Toggle("中文与长文本输入",isOn:$textEnabled)
-                    Toggle("允许确认后发送消息",isOn:$sendingEnabled)
+                    if ActionApproval(stored:approval) == .confirm { Toggle("允许确认后发送消息",isOn:$sendingEnabled) }
                 } header: {
                     Text("文字与消息")
                 } footer: {
-                    Text("短英文和数字直接键入。开启中文与长文本输入后，粘贴会覆盖剪贴板，内容可能同步至其他设备。请勿输入密码或验证码。开启发送后，助手会先请你核对收件人和草稿，再听取口头确认。识别可能出错，请在场监督。")
+                    Text("短英文和数字直接输入。中文与多行文字最多 4000 字符，粘贴会临时借用剪贴板并尝试恢复，可能同步到其他设备。请勿输入密码或验证码。")
+                    Text(ActionApproval(stored:approval) == .confirm ? "逐次确认下，关闭发送时只写草稿。语音确认依赖助手判断，请核对收件人。" : "当前批准方式允许按明确指令发送消息。想只写草稿，请选逐次确认并关闭发送。")
                 }
                 ReplyPreferences()
                 Section {
                     Button { checkingPhone = true } label: {
                         HStack {
-                            Label("测试手机控制",systemImage:"checkmark.circle")
+                            Label("Test phone control",systemImage:"checkmark.circle")
                             Spacer()
                             if checkingPhone { ProgressView() }
                         }
@@ -456,13 +515,13 @@ private struct SkydiveSettings: View {
                 if account.signedIn {
                     if consent {
                         Section {
-                            Button("下次共享前先询问") { consent = false }
+                            Button("Ask before sharing next time") { consent = false }
                         } footer: {
-                            Text("开始会话后会与 OpenAI 共享屏幕和麦克风，直到你暂停或停止。")
+                            Text("Start session shares your screen and microphone with OpenAI until you pause or stop.")
                         }
                     }
                     Section {
-                        Button("退出登录",role:.destructive) { confirmSignOut = true }
+                        Button("Sign out",role:.destructive) { confirmSignOut = true }
                     }
                 }
                 Section {
@@ -483,6 +542,7 @@ private struct SkydiveSettings: View {
                                 Text("cell-use · Raynan Wuyep 及贡献者")
                                 Text("Skydive iOS · JuanQuenga/skydive-ios")
                                 Text("中文汉化 · wznyun/skydive-ios")
+                                Text("手势、录屏、CarPlay 等功能参考 · MaoSource/skydive-voice-pilot")
                                 Text("屏幕适配参考 · programmerguys/kairos-ios 更新记录")
                             }
                             Section("许可") {
@@ -506,25 +566,81 @@ private struct SkydiveSettings: View {
                 DuoTextCheck(model:model)
             }
             .task(id:checkingPhone) { if checkingPhone { await runPhoneCheck() } }
-            .navigationTitle("设置")
-            .toolbar { Button("完成") { dismiss() }.disabled(checkingPhone) }
+            .navigationTitle("Settings")
+            .toolbar { Button("Done") { dismiss() }.disabled(checkingPhone) }
             .sheet(item:$destination) { item in
                 switch item {
                 case .phone: NavigationStack { PhoneSetup(model:model) }
                 case .usage: RunDetails(diagnostics:diagnostics,account:account)
                 }
             }
-            .confirmationDialog("退出 Skydive 登录？",isPresented:$confirmSignOut,titleVisibility:.visible) {
-                Button("退出登录",role:.destructive) {
-                    do { try account.logout(); consent = false; textEnabled = false; sendingEnabled = false; dismiss() }
+            .confirmationDialog("Sign out of Skydive?",isPresented:$confirmSignOut,titleVisibility:.visible) {
+                Button("Sign out",role:.destructive) {
+                    do { try account.logout(); consent = false; textEnabled = false; sendingEnabled = false; approval = ActionApproval.confirm.rawValue; dismiss() }
                     catch { logoutError = true }
                 }
             }
-            .alert("无法退出登录",isPresented:$logoutError) {
+            .alert("Couldn’t sign out",isPresented:$logoutError) {
                 Button("OK",role:.cancel) {}
-            } message: { Text("请解锁 iPhone 后重试。") }
+            } message: { Text("Unlock your iPhone and try again.") }
         }
         .multilineTextAlignment(.leading)
+    }
+}
+
+/// Skydive can't create an automation or switch cellular data, so the user sets this up once.
+private struct CarGuide: View {
+    @Environment(\.scenePhase) private var phase
+    @State private var ready = CellularAutomation.ready
+    var body: some View {
+        List {
+            Section {
+                Text("请停车后再操作。可从手机选择 CarPlay 或使用车机小组件。独立车机图标需要 Apple 专项签名。")
+            }
+            Section {
+                Text("1. In Shortcuts, create a shortcut called “Skydive in the Car”.")
+                VStack(alignment:.leading,spacing:8) {
+                    Text("2. Add these actions in this order:")
+                    VStack(alignment:.leading,spacing:6) {
+                        // The titles that Shortcuts shows for Skydive's own actions.
+                        Text(NeedsCellularOffIntent.title).bold()
+                        Text("If the result is true")
+                        VStack(alignment:.leading,spacing:6) {
+                            Text("Turn Cellular Data off")
+                            Text(WaitForPhoneIntent.title).bold()
+                            Text("Turn Cellular Data on")
+                        }.padding(.leading,16)
+                        Text("End If")
+                    }.font(.subheadline).padding(.leading,16)
+                }
+                Text("3. Add an automation for when Skydive is opened, set to run immediately.")
+                Text("4. Choose “Skydive in the Car” as the shortcut to run.")
+                Button("Open Shortcuts") { UIApplication.shared.open(URL(string:"shortcuts://")!) }
+            } header: { Text("Set up once") }
+            footer: { Text("iOS blocks phone control while the VPN uses cellular, as it often does in a car. The automation turns cellular data off while Skydive connects, then back on. It runs in the background. The actions in bold are under Skydive in Shortcuts.") }
+            if ready {
+                Section { Label("The automation is working.",systemImage:"checkmark.circle.fill").foregroundStyle(.green) }
+            }
+        }
+        .navigationTitle("Start in the car")
+        .onChange(of:phase) { _,_ in ready = CellularAutomation.ready }
+    }
+}
+
+private extension ActionApproval {
+    var title: LocalizedStringKey {
+        switch self {
+        case .confirm: "逐次确认（默认）"
+        case .risky: "帮我批准"
+        case .full: "完全访问"
+        }
+    }
+    var summary: LocalizedStringKey {
+        switch self {
+        case .confirm: "发送消息、打电话及重要操作前先询问"
+        case .risky: "按明确指令发送和拨号，风险较高时先询问"
+        case .full: "Does what you say without asking"
+        }
     }
 }
 
@@ -628,8 +744,8 @@ private struct RunDetails: View {
     @State private var confirmDelete = false
 
     private func label(_ index: Int) -> String {
-        let stamp = history[index].startedAt?.formatted(date:.abbreviated,time:.standard) ?? "更早的运行"
-        return index == 0 ? "最新 · " + stamp : stamp
+        let stamp = history[index].startedAt?.formatted(date:.abbreviated,time:.standard) ?? String(localized:"Earlier run")
+        return index == 0 ? String(localized:"Latest · \(stamp)") : stamp
     }
     @Environment(\.dismiss) private var dismiss
     @State private var failed = false
@@ -638,140 +754,143 @@ private struct RunDetails: View {
         NavigationStack {
             List {
                 if account.signedIn {
-                    Section("账户用量") {
+                    Section("Account usage") {
                         if let usage {
                             ForEach(usage.windows.indices,id:\.self) { i in
                                 let window = usage.windows[i]
                                 VStack(alignment:.leading,spacing:5) {
-                                    LabeledContent(window.label,value:window.remaining + " 剩余")
+                                    LabeledContent(window.label,value:String(localized:"\(window.remaining) left"))
                                     ProgressView(value:100-window.used_percent,total:100)
-                                    Text("重置于 " + Date(timeIntervalSince1970:Double(window.reset_at)).formatted(date:.abbreviated,time:.shortened))
+                                    Text("Resets \(Date(timeIntervalSince1970:Double(window.reset_at)).formatted(date:.abbreviated,time:.shortened))")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                         } else if loading { ProgressView() }
-                        else { Text("无法获取账户限额，下拉重试。") }
+                        else { Text("Account limits unavailable. Pull down to retry.") }
                     }
                 }
                 if history.indices.contains(selected) {
                     let run = history[selected]
-                    Section("会话历史") {
-                        Picker("运行",selection:$selected) {
+                    Section("Session history") {
+                        Picker("Run",selection:$selected) {
                             ForEach(history.indices,id:\.self) { i in Text(label(i)).tag(i) }
                         }.pickerStyle(.navigationLink)
-                        if let build = run.build { LabeledContent("构建版本",value:build) }
-                        LabeledContent("已送达操作",value:String(run.accepted))
-                        LabeledContent("已拒绝命令",value:String(run.declined))
+                        if let build = run.build { LabeledContent("Build",value:build) }
+                        LabeledContent("Actions delivered",value:String(run.accepted))
+                        LabeledContent("Commands declined",value:String(run.declined))
                         let helps = run.actions.filter { $0.notice == .help }
                         if let last = helps.last {
                             let resumed = run.actions.contains { $0.atMs > last.atMs && $0.result == .accepted }
-                            LabeledContent("已显示帮助",value:String(helps.count))
-                            LabeledContent("最后一次帮助后的输入",value:resumed ? "是" : "无")
+                            LabeledContent("Help shown",value:String(helps.count))
+                            LabeledContent("Input after last Help",value:resumed ? String(localized:"Yes") : String(localized:"None"))
                         }
                         if let last = run.performance?.lastInputMs {
-                            LabeledContent("最后一次输入后的时间",value:String(format:"%.1f s",Double(max(0,run.durationMs-last))/1000))
+                            LabeledContent("Time after last input",value:String(format:"%.1f s",Double(max(0,run.durationMs-last))/1000))
                         }
                         if let timeouts = run.performance?.navigationTimeouts {
-                            LabeledContent("屏幕更新超时次数",value:String(timeouts))
+                            LabeledContent("Screen update timeouts",value:String(timeouts))
                         }
                     }
 
                     Section {
-                        LabeledContent("共享时长",value:"\(run.sharingMs/1000) 秒")
+                        LabeledContent("Time sharing",value:"\(run.sharingMs/1000) s")
                         if let changes = run.usageChange, !changes.isEmpty {
                             ForEach(changes.indices,id:\.self) { i in
                                 let change = changes[i]
-                                let label = change.seconds == 604800 ? "每周" : "\(change.seconds/3600) 小时"
-                                LabeledContent(label,value:change.points == 0 ? "无明显变化" : String(format:"已用 %.2f%%",change.points))
+                                let label = change.seconds == 604800 ? String(localized:"Weekly") : String(localized:"\(change.seconds/3600) hour")
+                                LabeledContent(label,value:change.points == 0 ? String(localized:"No visible change") : String(localized:"\(String(format:"%.2f",change.points))% used"))
                             }
-                        } else if measuring && selected == 0 { Text("正在检查账户变化…").foregroundStyle(.secondary) }
-                        else { Text("暂无可对比的用量读数。").foregroundStyle(.secondary) }
-                    } header: { Text("预估用量") }
-                    footer: { Text("根据运行期间的账户变化估算。其他会话、四舍五入和延迟更新都会影响该估算。") }
+                        } else if measuring && selected == 0 { Text("Checking account change…").foregroundStyle(.secondary) }
+                        else { Text("No comparable usage readings yet.").foregroundStyle(.secondary) }
+                    } header: { Text("Estimated usage") }
+                    footer: { Text("Based on account changes during the run. Other sessions, rounding and delayed updates can affect this estimate.") }
 
                     if let perf = run.performance {
                         Section {
                             if let span = perf.inputSpanMs {
-                                LabeledContent("首次到末次输入",value:String(format:"%.2f s",Double(span)/1000))
+                                LabeledContent("First to last input",value:String(format:"%.2f s",Double(span)/1000))
                             }
                             if let frames = perf.navigationFrames, frames > 0 {
-                                LabeledContent("导航后屏幕更新",value:"\((perf.navigationDelayMs ?? 0)/frames) 毫秒（平均）")
+                                LabeledContent("Screen update after navigation",value:String(localized:"\((perf.navigationDelayMs ?? 0)/frames) ms avg"))
                             }
                             if let packets = perf.audioPackets {
-                                LabeledContent("已发送音频包",value:String(packets))
-                                LabeledContent("已发送视频包",value:String(perf.videoPackets ?? 0))
+                                LabeledContent("Audio packets sent",value:String(packets))
+                                LabeledContent("Video packets sent",value:String(perf.videoPackets ?? 0))
                                 if let signal = perf.signalDetected {
-                                    LabeledContent("WebRTC 信号",value:signal ? "已检测到" : "无声")
+                                    LabeledContent("WebRTC signal",value:signal ? String(localized:"Detected") : String(localized:"Silent"))
                                 }
                                 if let signal = perf.microphoneSignal {
-                                    LabeledContent("麦克风信号",value:signal ? "已检测到" : "无声")
+                                    LabeledContent("Microphone signal",value:signal ? String(localized:"Detected") : String(localized:"Silent"))
                                 }
                                 if let count = perf.audioRestarts {
-                                    LabeledContent("麦克风重试次数",value:String(count))
+                                    LabeledContent("Microphone retries",value:String(count))
                                 }
                             }
                             if let taps = perf.tapFrames, taps > 0 {
-                                LabeledContent("点按后屏幕更新",value:"\((perf.tapDelayMs ?? 0)/taps) 毫秒（平均）")
+                                LabeledContent("Screen update after tap",value:String(localized:"\((perf.tapDelayMs ?? 0)/taps) ms avg"))
                             }
                             if let moving = perf.movingFrames {
-                                LabeledContent("被延迟的动态帧",value:String(moving))
+                                LabeledContent("Moving frames held back",value:String(moving))
                             }
                             if let hits = perf.settleLimitHits {
-                                LabeledContent("达到 2 秒的滚动等待",value:String(hits))
+                                LabeledContent("Scroll waits reaching 2 seconds",value:String(hits))
                             }
-                            LabeledContent("已拦截过期命令",value:String(run.actions.filter { $0.result == .oldView }.count))
-                            LabeledContent("命令批次",value:String(perf.batches))
-                            LabeledContent("等待帧",value:"\(perf.frameWaitMs) 毫秒")
-                            LabeledContent("等待命令",value:String(format:"%.2f s",Double(perf.sleepMs)/1000))
-                            LabeledContent("平均帧处理时间",value:"\(perf.renderMs/max(1,perf.rendered)) 毫秒")
-                            LabeledContent("已跳过重复帧",value:String(perf.skipped))
-                        } header: { Text("性能") }
-                        footer: { Text("帧处理包括缩放和重复检查。输入计时不含启动和最后的语音回复。") }
+                            LabeledContent("Stale commands blocked",value:String(run.actions.filter { $0.result == .oldView }.count))
+                            LabeledContent("Command batches",value:String(perf.batches))
+                            LabeledContent("Waiting for frames",value:"\(perf.frameWaitMs) ms")
+                            LabeledContent("Wait commands",value:String(format:"%.2f s",Double(perf.sleepMs)/1000))
+                            LabeledContent("Average frame processing",value:"\(perf.renderMs/max(1,perf.rendered)) ms")
+                            LabeledContent("Duplicate frames skipped",value:String(perf.skipped))
+                        } header: { Text("Performance") }
+                        footer: { Text("Frame processing includes resizing and duplicate checks. Input timing excludes startup and the final voice reply.") }
                     }
-                    Section("会话") {
-                        LabeledContent("结束原因",value:run.end?.rawValue ?? "报告不完整")
+                    Section("Session") {
+                        LabeledContent("End reason",value:run.end?.label ?? String(localized:"Incomplete report"))
                         if let code = run.serviceCode {
-                            LabeledContent("服务错误",value:code)
+                            LabeledContent("Service error",value:code)
                             if let matched = run.errorReferencesLastReply {
-                                LabeledContent("错误与最后回复相关",value:matched ? "是" : "否")
+                                LabeledContent("Error references last reply",value:matched ? String(localized:"Yes") : String(localized:"No"))
                             }
                             if let ms = run.errorAfterReplyMs {
-                                LabeledContent(ms < 0 ? "回复前出错" : "回复后出错",value:"\(abs(ms)) 毫秒")
+                                LabeledContent(ms < 0 ? "Error before reply" : "Error after reply",value:"\(abs(ms)) ms")
                             }
-                            if let ms = run.errorQueueMs { LabeledContent("错误已排队",value:"\(ms) 毫秒") }
+                            if let ms = run.errorQueueMs { LabeledContent("Error queued",value:"\(ms) ms") }
                         }
-                        LabeledContent("时长",value:"\(run.durationMs/1000) 秒")
-                        if let ms = run.phoneSetupMs { LabeledContent("手机设置",value:"\(ms) 毫秒") }
-                        if let ms = run.firstSoundMs { LabeledContent("开始到首个声音",value:"\(ms) 毫秒") }
-                        if let ms = run.connectionMs { LabeledContent("实时连接",value:"\(ms) 毫秒") }
-                        LabeledContent("音频中断次数",value:String(run.interruptions))
-                        LabeledContent("每秒屏幕帧数",value:String(format:"%.1f",run.fps))
-                        LabeledContent("平均帧龄",value:"\(run.meanFrameAgeMs) 毫秒")
-                        LabeledContent("控制卡顿次数",value:String(run.stalls))
+                        LabeledContent("Duration",value:"\(run.durationMs/1000) s")
+                        if let ms = run.phoneSetupMs { LabeledContent("Phone setup",value:"\(ms) ms") }
+                        if let ms = run.firstSoundMs { LabeledContent("Start to first sound",value:"\(ms) ms") }
+                        if let ms = run.connectionMs { LabeledContent("Live connection",value:"\(ms) ms") }
+                        LabeledContent("Audio interruptions",value:String(run.interruptions))
+                        LabeledContent("Screen frames per second",value:String(format:"%.1f",run.fps))
+                        if let recorded = run.performance?.recordedFrames {
+                            LabeledContent("Frames from screen recording",value:"\(recorded*100/max(1,run.frames))%")
+                        }
+                        LabeledContent("Average frame age",value:"\(run.meanFrameAgeMs) ms")
+                        LabeledContent("Control stalls",value:String(run.stalls))
                     }
-                    Section("时间线 · 最新在前") {
-                        if run.omitted > 0 { Text("已省略 \(run.omitted) 个更早事件") }
+                    Section("Timeline · newest first") {
+                        if run.omitted > 0 { Text("\(run.omitted) earlier events omitted") }
                         ForEach(run.actions.indices.reversed(),id:\.self) { i in
                             let action = run.actions[i]
                             RunEventRow(action:action)
                         }
                     }
                     Section {
-                        Button("删除历史记录",role:.destructive) { confirmDelete = true }
-                            .confirmationDialog("删除全部本地会话报告？",isPresented:$confirmDelete,titleVisibility:.visible) {
-                                Button("删除全部报告",role:.destructive) {
-                                    do { try diagnostics.delete(); dismiss() } catch { failed = true }
+                        Button("Delete history",role:.destructive) { confirmDelete = true }
+                            .confirmationDialog("Delete all local session reports?",isPresented:$confirmDelete,titleVisibility:.visible) {
+                                Button("Delete all reports",role:.destructive) {
+                                    do { try diagnostics.delete(); try StartLog.shared.delete(); dismiss() } catch { failed = true }
                                 }
                             }
-                        if failed { Text("无法删除报告。") }
+                        if failed { Text("Couldn’t delete the report.") }
                     } footer: {
-                        Text("最近 20 次运行保存在这台 iPhone 上。报告包含时间、操作类别和滚动的大致区域，绝不包含截图、音频、输入文本或回复。")
+                        Text("The last 20 runs stay on this iPhone. Reports contain timing and action categories, never screenshots, audio, typed text or replies.")
                     }
                 } else {
-                    Text("暂无报告。下一次实时会话会在此保存报告。")
+                    Text("No report yet. Your next live session will save a report here.")
                 }
             }
-            .navigationTitle("用量与历史记录")
+            .navigationTitle("Usage & history")
             .task {
                 history = diagnostics.history()
                 usage = await account.usage()
@@ -781,7 +900,7 @@ private struct RunDetails: View {
                 measuring = false
             }
             .refreshable { usage = await account.usage() }
-            .toolbar { Button("完成") { dismiss() } }
+            .toolbar { Button("Done") { dismiss() } }
         }
     }
 }
@@ -791,22 +910,22 @@ private struct RunEventRow: View {
     var body: some View {
         VStack(alignment:.leading,spacing:4) {
             HStack {
-                Text(action.kind == .appSwitcher ? "多任务手势" : (action.notice?.rawValue.capitalized ?? action.kind.rawValue.capitalized))
+                Text(action.notice?.label ?? action.kind.label)
                     .font(.subheadline.weight(.medium))
-                if let scroll = action.scroll { Text(scroll.rawValue).font(.caption) }
-                if let region = action.region { Text(region.label).font(.caption) }
+                if let region = action.region { Text(region.label) }
+                if let scroll = action.scroll { Text(scroll.label).font(.caption) }
                 Spacer()
                 Text(String(format:"%.2f s",Double(action.atMs)/1000)).monospacedDigit()
             }
             if action.notice == nil {
-                Text("\(action.result.rawValue) · \(action.durationMs) 毫秒")
+                Text(verbatim:"\(action.result.label) · \(action.durationMs) ms")
                 if let link = action.link { Text(link.label) }
                 if let pickup = action.pickupMs, let service = action.serviceMs {
-                    Text("接收 \(pickup) 毫秒 · 应用服务 \(service) 毫秒")
+                    Text("Pickup \(pickup) ms · App service \(service) ms")
                 }
-                if let ms = action.screenMs { Text("屏幕在 \(ms) 毫秒内更新") }
-                if action.timedOut == true { Text("屏幕更新超时").foregroundStyle(.orange) }
-                if let delay = action.queueMs, delay > 0 { Text("排队 \(delay) 毫秒") }
+                if let ms = action.screenMs { Text("Screen updated in \(ms) ms") }
+                if action.timedOut == true { Text("Screen update timed out").foregroundStyle(.orange) }
+                if let delay = action.queueMs, delay > 0 { Text("Queued for \(delay) ms") }
             }
         }.font(.caption).foregroundStyle(.secondary)
     }

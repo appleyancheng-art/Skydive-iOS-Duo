@@ -22,6 +22,9 @@ struct PendingIslandReply: Equatable, Sendable {
 // hold waveform updates quiet so iOS does not collapse or throttle expanded alerts.
 struct IslandDispatchState: Sendable {
     static let alertHoldDuration: Double = 4.0
+    /// iOS showed each alert for about six seconds. Screenshots leave the
+    /// expanded island out, so the assistant can't see what it covers.
+    static let expandedDuration: Double = 6.5
 
     private(set) var isBackgrounded = false
     private(set) var pendingReply: PendingIslandReply?
@@ -29,6 +32,14 @@ struct IslandDispatchState: Sendable {
     private(set) var pendingIsAlert = false
     private(set) var generation: UInt64 = 0
     private(set) var alertHoldUntil: Double = -Double.infinity
+    /// Later updates don't collapse the island, so only time or a new session clears this.
+    private(set) var expandedUntil: Double = -Double.infinity
+
+    /// Whether a touch at this position, from 0 to 1, could open Skydive
+    /// instead of reaching the app below. Slightly larger than the island gets.
+    static func covers(_ point: CGPoint, landscape: Bool) -> Bool {
+        landscape ? point.y < 0.4 && (0.25...0.75).contains(point.x) : point.y < 0.19
+    }
 
     mutating func setBackgrounded(_ value: Bool) {
         isBackgrounded = value
@@ -52,6 +63,7 @@ struct IslandDispatchState: Sendable {
         now: Double
     ) -> (preemptNonAlert: Bool, startLoop: Bool, generation: UInt64) {
         alertHoldUntil = max(alertHoldUntil, now + Self.alertHoldDuration)
+        expandedUntil = max(expandedUntil, now + Self.expandedDuration)
         pendingReply = PendingIslandReply(note: note, hidden: hidden)
         if inFlight && pendingIsAlert {
             return (false, false, generation)
@@ -82,6 +94,7 @@ struct IslandDispatchState: Sendable {
     }
 
     mutating func didFinishAlert(now: Double) {
+        expandedUntil = max(expandedUntil, now + Self.expandedDuration)
         alertHoldUntil = max(alertHoldUntil, now + Self.alertHoldDuration)
     }
 
@@ -97,6 +110,7 @@ struct IslandDispatchState: Sendable {
     }
 
     mutating func resetSession() {
+        expandedUntil = -Double.infinity
         pendingReply = nil
         alertHoldUntil = -Double.infinity
         inFlight = false
@@ -193,7 +207,8 @@ enum ReplyPipeline {
 
     // Keep real replies (.reply, .help) from being overwritten by transient
     // progress labels or stale local screen-settle timeouts, and suppress routine
-    // action confirmations (.done) from popping up on the Dynamic Island.
+    // action confirmations (.done) from popping up on the Dynamic Island. A local
+    // one reports something the screen doesn't show, such as a saved screenshot.
     static func shouldIgnoreDisplay(
         incoming: SessionNote?,
         current: SessionNote?,
@@ -201,7 +216,7 @@ enum ReplyPipeline {
         sinceLastServerReply: Double
     ) -> Bool {
         if incoming?.kind == .done {
-            return true
+            return !isLocal
         }
         if incoming?.kind == .progress && current?.needsAlert == true {
             return true

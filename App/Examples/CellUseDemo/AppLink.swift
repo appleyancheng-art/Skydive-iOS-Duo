@@ -15,7 +15,7 @@ import UIKit
         pickupMs = nil
         serviceMs = nil
         try Task.checkCancellation()
-        guard valid() else { throw GlideError("启动已取消。") }
+        guard valid() else { throw GlideError("Launch cancelled.") }
         guard let target = app.pairedTarget else {
             guard UIApplication.shared.applicationState == .active else { return (false,.launchExpired) }
             return (await UIApplication.shared.open(QuickLaunch.routineURL,options:[:]),.alarmShortcut)
@@ -47,6 +47,6 @@ import UIKit
             default: return (false,.launchExpired)
             }
         }
-        throw GlideError("启动已取消。")
+        throw GlideError("Launch cancelled.")
     }
 }
